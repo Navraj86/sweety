@@ -1,7 +1,9 @@
 import { useRef } from 'react';
 import { Link } from 'react-router';
 import limes from '../assets/lime.webp';
+import limesSmall from '../assets/lime-small.webp';
 import orangeHalf from '../assets/orange-half.webp';
+import orangeHalfSmall from '../assets/orange-half-small.webp';
 import yellows from '../assets/yellow-pair.webp';
 import { gsap, prefersReducedMotion, riseByLine, useGSAP } from '../lib/motion.js';
 import { Glass } from './Glass.jsx';
@@ -67,23 +69,37 @@ export function LandingHero({ user }) {
           <Demo />
         </div>
         <div className="fruit fruit-half">
-          <img src={orangeHalf} alt="" width="683" height="707" />
+          <img
+            src={orangeHalf}
+            srcSet={`${orangeHalfSmall} 480w, ${orangeHalf} 683w`}
+            sizes="clamp(15rem, 30vw, 25rem)"
+            alt=""
+            width="683"
+            height="707"
+          />
         </div>
         <div className="fruit fruit-lime">
-          <img src={limes} alt="" width="973" height="545" />
+          <img
+            src={limes}
+            srcSet={`${limesSmall} 640w, ${limes} 973w`}
+            sizes="clamp(19rem, 42vw, 36rem)"
+            alt=""
+            width="973"
+            height="545"
+          />
         </div>
       </div>
       <WaveEdge />
       <div className="greeter" aria-hidden="true">
         <span className="greeter-ripple" />
-        <Sweety size={190} />
+        <Sweety size={190} isLively={false} />
       </div>
     </div>
   );
 }
 
 /**
- * Sweety drops in, has a look around and hops up to become the logo.
+ * Sweety drops in, bounces and hops up to become the logo.
  * The page arrives while that happens, so nobody has to wait for it.
  */
 function greet(hero) {
@@ -95,12 +111,18 @@ function greet(hero) {
 
   gsap.set(logo, { autoAlpha: 0 });
   gsap.set('.greeter', { autoAlpha: 1 });
-  riseByLine(hero.querySelector('h1'), { delay: 1.25 });
 
-  return gsap
-    .timeline()
-    .from(greeter, { y: -from.bottom - 40, duration: 0.5, ease: 'power2.in' })
-    .to(greeter, { scaleY: 0.72, scaleX: 1.22, duration: 0.1, ...feet })
+  // On a phone the words are simply there, because loading takes longer already.
+  const hasRoom = window.innerWidth >= 900;
+  if (hasRoom) riseByLine(hero.querySelector('h1'), { delay: 0.45 });
+
+  const intro = gsap.timeline();
+  if (hasRoom) {
+    intro.from('.hero-aside > *', { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.1 }, 0.5);
+  }
+  return intro
+    .from(greeter, { y: -from.bottom - 40, duration: 0.5, ease: 'power2.in' }, 0)
+    .to(greeter, { scaleY: 0.72, scaleX: 1.22, duration: 0.1, ...feet }, 0.5)
     .fromTo('.greeter-ripple', { scale: 0.3, opacity: 0.7 }, { scale: 3.4, opacity: 0, duration: 1.1 }, '<')
     .to(greeter, { scaleY: 1, scaleX: 1, duration: 0.45, ease: 'elastic.out(1, 0.5)' }, 0.6)
     .to(greeter, { scaleY: 0.8, scaleX: 1.14, duration: 0.14 }, 1.05)
@@ -117,14 +139,13 @@ function greet(hero) {
       1.19,
     )
     .to(greeter, { y: to.bottom - from.bottom, duration: 0.75, ease: 'back.in(1.1)' }, '<')
-    .set('.greeter', { autoAlpha: 0 })
-    .set(logo, { autoAlpha: 1 })
-    .fromTo(logo, { scaleY: 0.7, scaleX: 1.2, ...feet }, { scaleY: 1, scaleX: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)' })
-    .from('.hero-aside > *', { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.1 }, 1.4)
-    .from('.demo', { y: 180, autoAlpha: 0, duration: 1.1 }, 1.5)
-    .from('.fruit-half img', { xPercent: -80, rotation: -170, duration: 1.5 }, 1.35)
-    .from('.fruit-lime img', { xPercent: 70, rotation: 30, duration: 1.5 }, 1.35)
-    .from('.fruit-yellow img', { y: 180, rotation: -12, duration: 1.2 }, 1.5);
+    .set('.greeter', { autoAlpha: 0 }, 1.94)
+    .set(logo, { autoAlpha: 1 }, 1.94)
+    .fromTo(logo, { scaleY: 0.7, scaleX: 1.2, ...feet }, { scaleY: 1, scaleX: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)' }, 1.94)
+    .from('.demo', { y: 180, autoAlpha: 0, duration: 1.1 }, 0.8)
+    .from('.fruit-half img', { xPercent: -80, rotation: -170, duration: 1.5 }, 0.9)
+    .from('.fruit-lime img', { xPercent: 70, rotation: 30, duration: 1.5 }, 0.9)
+    .from('.fruit-yellow img', { y: 180, rotation: -12, duration: 1.2 }, 1);
 }
 
 /** Scrolling dollies towards the log. The nearer a fruit is, the faster it passes. */

@@ -35,45 +35,23 @@ export function GradientDefinitions() {
 const LOOPING_WAVE =
   'M0 24C130 -8 270 56 400 24C530 -8 670 56 800 24C930 -8 1070 56 1200 24C1330 -8 1470 56 1600 24V80H0Z';
 
-/** A liquid edge at the bottom of a section, in the colour of the section below it. */
+/**
+ * A liquid edge at the bottom of a section, in the colour of the section below it.
+ * Each wave is its own layer that CSS slides along, which costs the page no work.
+ */
 export function WaveEdge() {
-  const edge = useRef(null);
-
-  useGSAP(
-    () => {
-      if (prefersReducedMotion()) return;
-      gsap.utils.toArray('path', edge.current).forEach((wave, index) => {
-        gsap.fromTo(
-          wave,
-          { xPercent: index ? -50 : 0 },
-          {
-            xPercent: index ? 0 : -50,
-            duration: index ? 17 : 11,
-            ease: 'none',
-            repeat: -1,
-            scrollTrigger: { trigger: edge.current, toggleActions: 'play pause resume pause' },
-          },
-        );
-      });
-    },
-    { scope: edge },
-  );
-
   return (
-    <svg
-      ref={edge}
-      className="wave-edge"
-      viewBox="0 0 800 60"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path d={LOOPING_WAVE} opacity="0.35" />
-      <path className="wave-front" d={LOOPING_WAVE} />
-    </svg>
+    <div className="wave-edge" aria-hidden="true">
+      {['back', 'front'].map((name) => (
+        <svg key={name} className={`wave-${name}`} viewBox="0 0 1600 60" preserveAspectRatio="none">
+          <path d={LOOPING_WAVE} />
+        </svg>
+      ))}
+    </div>
   );
 }
 
-/** Soft pools of colour behind a page. They drift, and lag behind the scroll. */
+/** Soft pools of colour behind a page. They drift as it scrolls. */
 export function Pools() {
   const pools = useRef(null);
 
@@ -82,18 +60,11 @@ export function Pools() {
       if (prefersReducedMotion()) return;
       gsap.utils.toArray('.pool').forEach((pool, index) => {
         gsap.to(pool, {
-          y: (index + 1) * -90,
+          x: index % 2 ? -110 : 110,
+          y: (index + 1) * -110,
+          scale: 1.15,
           ease: 'none',
           scrollTrigger: { start: 0, end: 'max', scrub: 1 },
-        });
-        gsap.to(pool.firstChild, {
-          x: index % 2 ? -70 : 70,
-          y: index % 2 ? 50 : -50,
-          scale: 1.15,
-          duration: 11 + index * 3,
-          ease: 'sine.inOut',
-          repeat: -1,
-          yoyo: true,
         });
       });
     },
@@ -103,9 +74,7 @@ export function Pools() {
   return (
     <div className="pools" ref={pools} aria-hidden="true">
       {['lime', 'juice', 'rind'].map((colour) => (
-        <span key={colour} className={`pool pool-${colour}`}>
-          <span />
-        </span>
+        <span key={colour} className={`pool pool-${colour}`} />
       ))}
     </div>
   );

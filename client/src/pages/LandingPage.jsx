@@ -1,20 +1,45 @@
-import { useRef } from 'react';
+import { lazy, startTransition, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import oranges from '../assets/orange-pair.webp';
+import orangesSmall from '../assets/orange-pair-small.webp';
 import { LandingHero } from '../components/LandingHero.jsx';
-import { MonthScene } from '../components/MonthScene.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { gsap, prefersReducedMotion, riseByLine, useGSAP } from '../lib/motion.js';
 
+const MonthScene = lazy(() => import('../components/MonthScene.jsx'));
+
 export function LandingPage() {
   const { user } = useAuth();
+  const isSettled = useIsSettled();
   return (
-    <>
+    <main>
       <LandingHero user={user} />
-      <MonthScene />
-      <Closing user={user} />
-    </>
+      {isSettled && (
+        <Suspense fallback={null}>
+          <MonthScene />
+          <Closing user={user} />
+        </Suspense>
+      )}
+    </main>
   );
+}
+
+/**
+ * True once the browser has shown the hero and has time left. The rest of the page is
+ * below the screen, so building it then makes the first view quicker and shifts nothing.
+ */
+function useIsSettled() {
+  const [isSettled, setIsSettled] = useState(false);
+  useEffect(() => {
+    const settle = () => startTransition(() => setIsSettled(true));
+    if (!window.requestIdleCallback) {
+      const timer = setTimeout(settle, 200);
+      return () => clearTimeout(timer);
+    }
+    const request = requestIdleCallback(settle, { timeout: 1000 });
+    return () => cancelIdleCallback(request);
+  }, []);
+  return isSettled;
 }
 
 function Closing({ user }) {
@@ -49,7 +74,15 @@ function Closing({ user }) {
           {user ? 'Open your log' : 'Start your log'}
         </Link>
       </div>
-      <img src={oranges} alt="" width="1496" height="966" />
+      <img
+        src={oranges}
+        srcSet={`${orangesSmall} 900w, ${oranges} 1496w`}
+        sizes="(max-width: 56rem) min(30rem, 100vw), 44rem"
+        alt=""
+        width="1496"
+        height="966"
+        loading="lazy"
+      />
     </section>
   );
 }

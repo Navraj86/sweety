@@ -21,7 +21,7 @@ const placeOf = (index) => ({
 });
 const camera = (x, y, size) => `${x - size / 2} ${y - size / 2} ${size} ${size}`;
 
-export function MonthScene() {
+export default function MonthScene() {
   const section = useRef(null);
   const [active, setActive] = useState(0);
   const { month, previous, steps } = useMemo(buildSteps, []);
@@ -43,8 +43,8 @@ export function MonthScene() {
       stepElements.slice(1).forEach((element, index) => {
         const scrollTrigger = {
           trigger: element,
-          start: () => (isNarrow() ? 'top 100%' : 'top 90%'),
-          end: () => (isNarrow() ? 'top 62%' : 'top 35%'),
+          start: () => (isNarrow() ? 'top 100%' : 'top 78%'),
+          end: () => (isNarrow() ? 'top 62%' : 'top 18%'),
           invalidateOnRefresh: true,
         };
         if (!isStill) {
@@ -63,7 +63,7 @@ export function MonthScene() {
 
         ScrollTrigger.create({
           trigger: element,
-          start: () => (isNarrow() ? 'top 80%' : 'top 62%'),
+          start: () => (isNarrow() ? 'top 80%' : 'top 48%'),
           onEnter: () => setActive(index + 1),
           onLeaveBack: () => setActive(index),
         });

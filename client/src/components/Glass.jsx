@@ -3,7 +3,9 @@ import { drawGlassMap } from '../lib/glassMap.js';
 
 // Only Chromium can run an SVG filter on what lies behind an element. Others accept
 // the CSS but draw nothing, so this has to ask for the browser and not the feature.
-const canRefract = typeof window !== 'undefined' && 'chrome' in window;
+// Phones get the blur too: the rim is hard to see there and costs battery.
+const canRefract =
+  'chrome' in window && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches);
 
 // Red bends most and blue least, which splits the light into colour at the rim.
 const CHANNELS = [

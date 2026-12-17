@@ -1,11 +1,11 @@
-import limes from '../assets/lime.webp';
+import limes from '../assets/lime-small.webp';
 import { Sweety } from './Sweety.jsx';
 
 export function EmptyState({ title, children, action }) {
   return (
     <div className="empty">
       <div className="empty-picture">
-        <img src={limes} alt="" width="973" height="545" />
+        <img src={limes} alt="" width="640" height="358" />
         <Sweety size={108} />
       </div>
       <h2>{title}</h2>

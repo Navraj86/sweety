@@ -87,24 +87,35 @@
   border-radius: 50%;
 }
 
-/* The demo's wheel is smaller than the log's, so long labels take two lines. */
-.demo .segment-label {
-  max-width: 6.5rem;
-}
-
 .wave-edge {
   position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  width: 100%;
+  inset: auto 0 -1px;
   height: clamp(2rem, 5vw, 4.5rem);
-  fill: var(--ground);
+  overflow: hidden;
   pointer-events: none;
 }
-.wave-edge .wave-front {
-  translate: 0 14px;
+.wave-edge svg {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 200%;
+  height: 100%;
+  fill: var(--ground);
+  animation: flow 11s linear infinite;
 }
+.wave-edge .wave-back {
+  opacity: 0.35;
+}
+.wave-edge .wave-front {
+  top: 22%;
+  animation-duration: 17s;
+  animation-direction: reverse;
+}
+@keyframes flow {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 .demo-bar {
   display: flex;
   flex-wrap: wrap;
@@ -196,14 +207,14 @@
   position: sticky;
   top: 5.25rem;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: center;
   gap: var(--space-4);
-  height: calc(100vh - 6.5rem);
-  max-height: 46rem;
+  height: calc(100vh - 5.25rem); /* all of the screen below the header */
 }
 .scene-view {
   width: 100%;
-  height: 100%;
+  max-height: calc(100vh - 13rem);
+  aspect-ratio: 1;
   user-select: none;
 }
 .scene-line {
@@ -248,14 +259,14 @@
   justify-content: center;
   gap: var(--space-3);
   min-height: 75vh;
-  opacity: 0.45;
-  transition: opacity 0.4s;
+  color: var(--ink-soft);
+  transition: color 0.4s;
 }
 .scene-step[data-active='true'] {
-  opacity: 1;
+  color: var(--ink);
 }
 .scene-step:first-child {
-  min-height: 45vh;
+  min-height: 60vh;
 }
 .scene-step h3 {
   font-family: var(--font-display);
@@ -312,6 +323,13 @@
   .hero-stage {
     margin-top: var(--space-7);
   }
+  .demo {
+    padding: 0.5rem;
+    border-radius: 1.75rem;
+  }
+  .demo-panel {
+    border-radius: 1.375rem;
+  }
   .demo-body {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
@@ -342,15 +360,24 @@
   .scene-stage {
     z-index: 1;
     top: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-content: stretch;
     height: 60svh;
     margin-inline: calc(-1 * var(--gutter));
     padding: 5.75rem var(--gutter) var(--space-3);
     border-bottom: 1px solid var(--line);
     background: linear-gradient(170deg, #e9f4dd, var(--ground) 50%, #fbf1dc);
   }
+  .scene-view {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  /* The words sit right under the drawing they belong to. */
   .scene-step,
   .scene-step:first-child {
+    justify-content: flex-start;
     min-height: 60svh;
+    padding-top: var(--space-5);
   }
   .closing {
     padding-inline: var(--gutter);
