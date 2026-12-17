@@ -43,8 +43,8 @@
   --text-large: 1.3125rem;
   --title-small: 1.5rem;
   --title: clamp(1.875rem, 1.4rem + 2vw, 2.625rem);
-  --title-large: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
-  --title-hero: clamp(2.75rem, 1.4rem + 5.6vw, 5.75rem);
+  --title-large: clamp(2.25rem, 1.5rem + 2.6vw, 3.25rem);
+  --title-hero: clamp(2.75rem, 1.4rem + 5.2vw, 5.25rem);
 
   /* Space */
   --space-1: 0.25rem;

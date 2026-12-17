@@ -11,7 +11,7 @@ export function ErrorText({ id, children }) {
 }
 
 /** A labelled input with its error message underneath. */
-export function Field({ label, error, suffix, ...inputProps }) {
+export function Field({ label, error, suffix, type = 'text', ...inputProps }) {
   const id = useId();
   const errorId = `${id}-error`;
 
@@ -21,6 +21,7 @@ export function Field({ label, error, suffix, ...inputProps }) {
       <div className="input-wrap">
         <input
           id={id}
+          type={type}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           {...inputProps}

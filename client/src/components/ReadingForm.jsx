@@ -40,8 +40,7 @@ export function ReadingForm({ initial, onSave, onCancel, hideDate = false, autoF
     <form className="reading-form" onSubmit={handleSubmit} noValidate>
       <Field
         label="Glucose value"
-        // Text rather than number: number inputs hide what was typed when it is invalid.
-        type="text"
+        // A text input on purpose: number inputs hide what was typed when it is invalid.
         inputMode="numeric"
         autoComplete="off"
         className="value-input"

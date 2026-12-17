@@ -26,9 +26,11 @@ export function LogPage() {
   const { data, error, loading, reload } = useApi(loadDay);
 
   const [notice, setNotice] = useState('');
+  const [formVersion, setFormVersion] = useState(0); // a new version starts a fresh form
   const [deleteError, setDeleteError] = useState('');
 
   function show(nextDate, nextSlot) {
+    setFormVersion((version) => version + 1);
     setNotice('');
     setDeleteError('');
     setParams(nextSlot ? { date: nextDate, slot: nextSlot } : { date: nextDate });
@@ -43,6 +45,7 @@ export function LogPage() {
   const initial = editing ?? { date, slot: pickedSlot ?? firstEmptySlot(readings) };
 
   async function save(reading) {
+    setNotice('');
     if (editing) await api.updateReading(editing.id, reading);
     else await api.addReading(reading);
     show(reading.date);
@@ -116,7 +119,7 @@ export function LogPage() {
           </div>
           {deleteError && <ErrorText>{deleteError}</ErrorText>}
           <ReadingForm
-            key={`${date} ${initial.slot} ${editing?.id}`}
+            key={`${formVersion} ${date} ${initial.slot} ${editing?.id}`}
             initial={initial}
             onSave={save}
             onCancel={editing && (() => show(date))}

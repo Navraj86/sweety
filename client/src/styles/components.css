@@ -11,6 +11,7 @@
 }
 
 a:has(> .logo) {
+  display: flex;
   text-decoration: none;
 }
 
@@ -136,6 +137,7 @@ input[aria-invalid='true'] {
 .input-wrap {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .input-suffix {
@@ -312,6 +314,11 @@ input[aria-invalid='true'] {
   font-size: clamp(0.9375rem, 0.8rem + 0.6vw, 1.0625rem);
   font-weight: 600;
 }
+@media (max-width: 30rem) {
+  .segment-label {
+    max-width: 5.5rem; /* keeps 'After breakfast' clear of the round edge */
+  }
+}
 .segment-hint {
   display: block;
   font-weight: 400;
@@ -335,6 +342,7 @@ input[aria-invalid='true'] {
 /* Reading form */
 .reading-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 
@@ -347,11 +355,17 @@ input[aria-invalid='true'] {
 }
 
 .slot-picker {
-  display: grid;
-  gap: var(--space-2);
   min-width: 0;
+  margin: 0;
   padding: 0;
   border: 0;
+}
+.slot-picker legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+.slot-picker .error-text {
+  margin-top: var(--space-2);
 }
 
 .slot-options {
