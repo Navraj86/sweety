@@ -6,14 +6,14 @@ import { defineConfig } from 'vitest/config';
 const repositoryRoot = fileURLToPath(new URL('..', import.meta.url));
 
 export default defineConfig(({ mode }) => {
-  const { PORT = '5050' } = loadEnv(mode, repositoryRoot, 'PORT');
+  const { API_PORT = '5050' } = loadEnv(mode, repositoryRoot, 'API_PORT');
 
   return {
     plugins: [react()],
     server: {
       port: 5173,
       // The browser sees one origin, so the login cookie works without CORS.
-      proxy: { '/api': `http://localhost:${PORT}` },
+      proxy: { '/api': `http://localhost:${API_PORT}` },
     },
     test: {
       environment: 'jsdom',

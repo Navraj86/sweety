@@ -18,7 +18,7 @@ function required(name) {
 
 export const config = {
   isTest,
-  port: Number(process.env.PORT ?? 5050),
+  port: Number(process.env.API_PORT ?? 5050),
   databaseUrl: required(isTest ? 'TEST_DATABASE_URL' : 'DATABASE_URL'),
   jwtSecret: isTest ? 'test-secret' : required('JWT_SECRET'),
   cookieSecure: process.env.COOKIE_SECURE === 'true',
