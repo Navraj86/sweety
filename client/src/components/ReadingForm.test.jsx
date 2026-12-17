@@ -79,12 +79,21 @@ describe('ReadingForm', () => {
     expect(screen.getByRole('button', { name: 'Add reading' })).toBeEnabled();
   });
 
-  it('starts with the current values when editing, and lets the date change', () => {
-    renderForm({ id: 7, slot: 'after_dinner', value: 133 });
+  it('starts with the current values when editing, and lets the date change', async () => {
+    const { user, onSave } = renderForm({
+      id: 7,
+      slot: 'after_dinner',
+      value: 133,
+      date: '2026-10-15',
+    });
 
     expect(valueInput()).toHaveValue('133');
     expect(screen.getByLabelText('After dinner')).toBeChecked();
-    expect(screen.getByLabelText('Date')).toHaveValue(today());
-    expect(screen.getByRole('button', { name: 'Save changes' })).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Date: 15 Oct 2026' }));
+    await user.click(screen.getByRole('gridcell', { name: /14 October 2026/ }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(onSave).toHaveBeenCalledWith({ date: '2026-10-14', slot: 'after_dinner', value: 133 });
   });
 });

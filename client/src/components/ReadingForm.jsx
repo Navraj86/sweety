@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
-import { formatLong, today } from '../lib/dates.js';
+import { today } from '../lib/dates.js';
 import { SLOTS } from '../lib/slots.js';
 import { validateReading } from '../lib/validateReading.js';
+import { DatePicker } from './DatePicker.jsx';
 import { ErrorText, Field } from './Field.jsx';
 
 /**
@@ -95,21 +96,23 @@ export function ReadingForm({ initial, slot, onSlotChange, onSave, onCancel, onP
         {errors.slot && <ErrorText>{errors.slot}</ErrorText>}
       </fieldset>
 
-      {isEditing ? (
-        <Field
-          label="Date"
-          type="date"
-          value={date}
-          max={today()}
-          onChange={(event) => {
-            setDate(event.target.value);
-            clearError('date');
-          }}
-          error={errors.date}
-        />
-      ) : (
-        errors.date && <ErrorText>{errors.date}</ErrorText>
+      {isEditing && (
+        <div className="field">
+          <span className="field-label" aria-hidden="true">
+            Date
+          </span>
+          <DatePicker
+            label="Date"
+            value={date}
+            max={today()}
+            onChange={(next) => {
+              setDate(next);
+              clearError('date');
+            }}
+          />
+        </div>
       )}
+      {errors.date && <ErrorText>{errors.date}</ErrorText>}
       {errors.form && <ErrorText>{errors.form}</ErrorText>}
 
       <div className="form-actions">
@@ -122,7 +125,6 @@ export function ReadingForm({ initial, slot, onSlotChange, onSave, onCancel, onP
           </button>
         )}
       </div>
-      {!isEditing && <p className="form-note">For {formatLong(date)}</p>}
     </form>
   );
 }
