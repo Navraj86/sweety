@@ -1,8 +1,12 @@
 import request from 'supertest';
+import { clearCache } from '../src/cache.js';
 import { app } from '../src/app.js';
 import { query } from '../src/db.js';
 
-export const resetDatabase = () => query('TRUNCATE users, readings RESTART IDENTITY');
+export async function resetDatabase() {
+  await query('TRUNCATE users, readings RESTART IDENTITY');
+  await clearCache(); // ids start from 1 again, so old reports would fit the new users
+}
 
 /** Registers a user and returns a client that stays logged in as them. */
 export async function signUp(email = 'asha@example.com') {

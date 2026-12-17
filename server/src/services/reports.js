@@ -1,3 +1,4 @@
+import { cachedReport } from '../cache.js';
 import { reportRange } from '../dates.js';
 import { readingsBetween } from './readings.js';
 
@@ -18,8 +19,12 @@ export function summarise(readings) {
   };
 }
 
-export async function buildReport(userId, type, date) {
+async function buildReport(userId, type, date) {
   const range = reportRange(type, date);
   const readings = await readingsBetween(userId, range);
   return { type, ...range, summary: summarise(readings), readings };
 }
+
+/** A report, from the cache when nothing has changed since it was last built. */
+export const getReport = (userId, type, date) =>
+  cachedReport(userId, `${type}:${date}`, () => buildReport(userId, type, date));

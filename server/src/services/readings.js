@@ -1,3 +1,4 @@
+import { forgetReports } from '../cache.js';
 import { query } from '../db.js';
 import { fieldError, HttpError } from '../errors.js';
 import { MAX_READINGS_PER_DAY, SLOT_LABELS } from '../validation.js';
@@ -77,13 +78,15 @@ export async function readingsBetween(userId, { from, to }) {
 
 export async function createReading(userId, { date, slot, value }) {
   await assertSlotIsFree(userId, { date, slot });
-  return saveReading(
+  const reading = await saveReading(
     slot,
     `INSERT INTO readings (user_id, reading_date, slot, value)
      VALUES ($1, $2, $3, $4)
      RETURNING ${COLUMNS}`,
     [userId, date, slot, value],
   );
+  await forgetReports(userId);
+  return reading;
 }
 
 export async function updateReading(userId, id, { date, slot, value }) {
@@ -97,6 +100,7 @@ export async function updateReading(userId, id, { date, slot, value }) {
     [userId, id, date, slot, value],
   );
   if (!reading) throw notFound();
+  await forgetReports(userId);
   return reading;
 }
 
@@ -106,4 +110,5 @@ export async function deleteReading(userId, id) {
     id,
   ]);
   if (rowCount === 0) throw notFound();
+  await forgetReports(userId);
 }

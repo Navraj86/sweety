@@ -20,6 +20,7 @@ export const config = {
   isTest,
   port: Number(process.env.API_PORT ?? 5050),
   databaseUrl: required(isTest ? 'TEST_DATABASE_URL' : 'DATABASE_URL'),
+  redisUrl: process.env.REDIS_URL || null, // the cache is optional
   jwtSecret: isTest ? 'test-secret' : required('JWT_SECRET'),
   cookieSecure: process.env.COOKIE_SECURE === 'true',
   bcryptRounds: isTest ? 4 : 12,
