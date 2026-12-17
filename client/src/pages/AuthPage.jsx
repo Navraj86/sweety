@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import oranges from '../assets/orange-pair.webp';
-import { ErrorText, Field } from '../components/Field.jsx';
+import { ErrorText, Field, PasswordField } from '../components/Field.jsx';
 import { Logo } from '../components/Logo.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 
@@ -53,10 +53,9 @@ export function AuthPage({ mode }) {
             autoComplete="email"
             error={errors.email}
           />
-          <Field
+          <PasswordField
             label={isRegister ? 'Password (at least 8 characters)' : 'Password'}
             name="password"
-            type="password"
             autoComplete={isRegister ? 'new-password' : 'current-password'}
             error={errors.password}
           />
@@ -73,7 +72,7 @@ export function AuthPage({ mode }) {
         </p>
       </main>
 
-      <img className="auth-fruit" src={oranges} alt="" width="748" height="483" />
+      <img className="auth-fruit" src={oranges} alt="" width="1496" height="966" />
     </div>
   );
 }

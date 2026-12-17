@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { MonthChart } from '../components/LazyMonthChart.jsx';
 import { EmptyState, LoadError } from '../components/StatusMessage.jsx';
 import { Summary } from '../components/Summary.jsx';
+import { useSlidingPill } from '../hooks/useSlidingPill.js';
 import { useApi } from '../hooks/useApi.js';
 import { api } from '../lib/api.js';
 import { formatDate, formatRange, formatShort, today } from '../lib/dates.js';
@@ -20,6 +21,7 @@ export function ReportsPage() {
   const type = params.get('type') || 'daily';
   const date = params.get('date') || today();
 
+  const picker = useSlidingPill('[aria-pressed="true"]', type);
   const load = useCallback(() => api.report(type, date), [type, date]);
   const { data, error, loading, reload } = useApi(load);
 
@@ -28,7 +30,8 @@ export function ReportsPage() {
       <div className="report-header">
         <h1>Reports</h1>
         <div className="report-controls">
-          <div className="segmented" role="group" aria-label="Report">
+          <div className="segmented" role="group" aria-label="Report" ref={picker}>
+            <span className="pill" aria-hidden="true" />
             {TYPES.map(({ id, label }) => (
               <button
                 key={id}

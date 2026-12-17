@@ -8,6 +8,7 @@ import {
   YAxis,
 } from 'recharts';
 import { formatLong, formatShort } from '../lib/dates.js';
+import { prefersReducedMotion } from '../lib/motion.js';
 import { SLOTS, slotLabel } from '../lib/slots.js';
 import { toDailyRows } from '../lib/summary.js';
 
@@ -91,7 +92,8 @@ export default function MonthChart({ report }) {
             strokeWidth={2.5}
             dot={false}
             activeDot={{ r: 5, fill: 'var(--average)', stroke: 'var(--surface)', strokeWidth: 2 }}
-            isAnimationActive={false}
+            isAnimationActive={!prefersReducedMotion()}
+            animationDuration={900}
           />
         </ComposedChart>
       </ResponsiveContainer>

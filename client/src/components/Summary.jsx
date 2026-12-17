@@ -1,5 +1,6 @@
 import { formatShort } from '../lib/dates.js';
 import { slotLabel } from '../lib/slots.js';
+import { AnimatedNumber } from './AnimatedNumber.jsx';
 
 /** The four report figures. `showDates` adds the day to the highest and lowest. */
 export function Summary({ summary, readings, showDates = false }) {
@@ -14,22 +15,28 @@ export function Summary({ summary, readings, showDates = false }) {
       <div className="summary-main">
         <dt>Average</dt>
         <dd>
-          {summary.average.toFixed(1)} <small>mg/dl</small>
+          <AnimatedNumber value={summary.average} decimals={1} /> <small>mg/dl</small>
         </dd>
       </div>
       <div>
         <dt>Highest</dt>
-        <dd>{summary.highest}</dd>
+        <dd>
+          <AnimatedNumber value={summary.highest} />
+        </dd>
         <dd className="summary-note">{when(summary.highest)}</dd>
       </div>
       <div>
         <dt>Lowest</dt>
-        <dd>{summary.lowest}</dd>
+        <dd>
+          <AnimatedNumber value={summary.lowest} />
+        </dd>
         <dd className="summary-note">{when(summary.lowest)}</dd>
       </div>
       <div>
         <dt>Readings</dt>
-        <dd>{summary.count}</dd>
+        <dd>
+          <AnimatedNumber value={summary.count} />
+        </dd>
       </div>
     </dl>
   );
