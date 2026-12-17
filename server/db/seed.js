@@ -2,10 +2,16 @@ import bcrypt from 'bcrypt';
 import { config } from '../src/config.js';
 import { pool, query } from '../src/db.js';
 
-// Creates a demo user with about ten weeks of readings, ending today.
-// Running it again replaces the demo user and leaves every other account alone.
+// Creates two demo patients with about ten weeks of readings, ending today, and the
+// doctor they share their reports with.
+// Running it again replaces these accounts and leaves every other one alone.
 
-const DEMO = { name: 'Asha Demo', email: 'demo@sweety.app', password: 'demo1234' };
+const PASSWORD = 'demo1234';
+const DOCTOR = { name: 'Dr Meera Demo', email: 'doctor@sweety.app' };
+const PATIENTS = [
+  { name: 'Asha Demo', email: 'demo@sweety.app', seed: 7, offset: 0 },
+  { name: 'Ravi Demo', email: 'ravi@sweety.app', seed: 11, offset: 14 }, // runs a little higher
+];
 const DAYS = 70;
 
 // A typical value for each slot. The seeded values wander around these.
@@ -34,8 +40,8 @@ function daysAgo(days) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function sampleReadings() {
-  const random = createRandom(7);
+function sampleReadings({ seed, offset }) {
+  const random = createRandom(seed);
   const readings = [];
 
   for (let day = DAYS; day >= 0; day -= 1) {
@@ -47,29 +53,47 @@ function sampleReadings() {
 
       const spread = (random() + random() - 1) * 45;
       const spike = random() < 0.05 ? 50 : 0;
-      readings.push({ date: daysAgo(day), slot, value: Math.round(typical + spread + spike) });
+      const value = Math.round(typical + offset + spread + spike);
+      readings.push({ date: daysAgo(day), slot, value });
     }
   }
   return readings;
 }
 
-await query('DELETE FROM users WHERE email = $1', [DEMO.email]);
-const { rows } = await query(
-  'INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id',
-  [DEMO.name, DEMO.email, await bcrypt.hash(DEMO.password, config.bcryptRounds)],
-);
+const passwordHash = await bcrypt.hash(PASSWORD, config.bcryptRounds);
 
-const readings = sampleReadings();
-await query(
-  `INSERT INTO readings (user_id, reading_date, slot, value)
-   SELECT $1, * FROM unnest($2::date[], $3::text[], $4::int[])`,
-  [
-    rows[0].id,
-    readings.map((reading) => reading.date),
-    readings.map((reading) => reading.slot),
-    readings.map((reading) => reading.value),
-  ],
-);
+async function addUser({ name, email }, role) {
+  const { rows } = await query(
+    'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id',
+    [name, email, passwordHash, role],
+  );
+  return rows[0].id;
+}
+
+await query('DELETE FROM users WHERE email = ANY($1)', [
+  [DOCTOR, ...PATIENTS].map(({ email }) => email),
+]);
+
+const doctorId = await addUser(DOCTOR, 'doctor');
+for (const patient of PATIENTS) {
+  const patientId = await addUser(patient, 'patient');
+  const readings = sampleReadings(patient);
+  await query(
+    `INSERT INTO readings (user_id, reading_date, slot, value)
+     SELECT $1, * FROM unnest($2::date[], $3::text[], $4::int[])`,
+    [
+      patientId,
+      readings.map((reading) => reading.date),
+      readings.map((reading) => reading.slot),
+      readings.map((reading) => reading.value),
+    ],
+  );
+  await query('INSERT INTO patient_doctors (patient_id, doctor_id) VALUES ($1, $2)', [
+    patientId,
+    doctorId,
+  ]);
+  console.log(`Added ${patient.email} with ${readings.length} readings.`);
+}
 await pool.end();
 
-console.log(`Added ${readings.length} readings for ${DEMO.email} (password: ${DEMO.password}).`);
+console.log(`Added ${DOCTOR.email}, their doctor. The password is always ${PASSWORD}.`);
