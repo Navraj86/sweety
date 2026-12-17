@@ -15,11 +15,17 @@ export function summarise(readings) {
   };
 }
 
-/** One row per day, including days without readings, so gaps stay visible. */
-export function toDailyRows({ from, to, readings }) {
-  return daysBetween(from, to).map((date) => {
-    const ofDay = readings.filter((reading) => reading.date === date);
-    const bySlot = Object.fromEntries(ofDay.map(({ slot, value }) => [slot, value]));
-    return { date, average: summarise(ofDay).average, ...bySlot };
-  });
+/** A day as one row: { date, average, morning: 104, after_lunch: 151 }. */
+function toRow(date, readings) {
+  const ofDay = readings.filter((reading) => reading.date === date);
+  const bySlot = Object.fromEntries(ofDay.map(({ slot, value }) => [slot, value]));
+  return { date, average: summarise(ofDay).average, ...bySlot };
 }
+
+/** One row per day, including days without readings, so gaps stay visible. */
+export const toDailyRows = ({ from, to, readings }) =>
+  daysBetween(from, to).map((date) => toRow(date, readings));
+
+/** One row per day that has readings, in the order of the readings. */
+export const toRecordedRows = (readings) =>
+  [...new Set(readings.map(({ date }) => date))].map((date) => toRow(date, readings));

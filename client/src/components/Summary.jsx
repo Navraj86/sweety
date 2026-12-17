@@ -2,42 +2,37 @@ import { formatShort } from '../lib/dates.js';
 import { slotLabel } from '../lib/slots.js';
 import { AnimatedNumber } from './AnimatedNumber.jsx';
 
-/** The four report figures. `showDates` adds the day to the highest and lowest. */
-export function Summary({ summary, readings, showDates = false }) {
+/**
+ * The report figures. `showDates` adds the day to the highest and lowest.
+ * `isCompact` is for the log, where it sits next to the readings themselves.
+ */
+export function Summary({ summary, readings, showDates = false, isCompact = false }) {
   const when = (value) => {
     const reading = readings.find((item) => item.value === value);
+    if (!reading || isCompact) return null;
     const slot = slotLabel(reading.slot);
     return showDates ? `${formatShort(reading.date)}, ${slot.toLowerCase()}` : slot;
   };
 
   return (
-    <dl className="summary panel">
-      <div className="summary-main">
-        <dt>Average</dt>
-        <dd>
-          <AnimatedNumber value={summary.average} decimals={1} /> <small>mg/dl</small>
-        </dd>
-      </div>
-      <div>
-        <dt>Highest</dt>
-        <dd>
-          <AnimatedNumber value={summary.highest} />
-        </dd>
-        <dd className="summary-note">{when(summary.highest)}</dd>
-      </div>
-      <div>
-        <dt>Lowest</dt>
-        <dd>
-          <AnimatedNumber value={summary.lowest} />
-        </dd>
-        <dd className="summary-note">{when(summary.lowest)}</dd>
-      </div>
-      <div>
-        <dt>Readings</dt>
-        <dd>
-          <AnimatedNumber value={summary.count} />
-        </dd>
-      </div>
+    <dl className={`summary panel ${isCompact ? 'summary-compact' : ''}`}>
+      <Figure name="Average" value={summary.average} decimals={1} unit="mg/dl" isMain />
+      <Figure name="Highest" value={summary.highest} note={when(summary.highest)} />
+      <Figure name="Lowest" value={summary.lowest} note={when(summary.lowest)} />
+      {!isCompact && <Figure name="Readings" value={summary.count} />}
     </dl>
+  );
+}
+
+function Figure({ name, value, decimals, unit, note, isMain }) {
+  return (
+    <div className={isMain ? 'summary-main' : undefined}>
+      <dt>{name}</dt>
+      <dd>
+        {value === null ? '–' : <AnimatedNumber value={value} decimals={decimals} />}{' '}
+        {unit && <small>{unit}</small>}
+      </dd>
+      {note && <dd className="summary-note">{note}</dd>}
+    </div>
   );
 }

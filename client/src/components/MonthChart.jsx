@@ -62,7 +62,7 @@ export default function MonthChart({ report }) {
         <span className="key key-dot">Single reading</span>
         <span className="chart-unit">mg/dl</span>
       </figcaption>
-      <ResponsiveContainer width="100%" height={320}>
+      <ResponsiveContainer width="100%" height={300}>
         <ComposedChart data={rows} margin={{ top: 12, right: 16, bottom: 0, left: -12 }}>
           <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis

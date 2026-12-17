@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, CircleCheck } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { DatePicker } from '../components/DatePicker.jsx';
 import { DayWheel } from '../components/DayWheel.jsx';
 import { DeleteButton } from '../components/DeleteButton.jsx';
 import { ErrorText } from '../components/Field.jsx';
@@ -8,23 +9,28 @@ import { ReadingForm } from '../components/ReadingForm.jsx';
 import { Loading, LoadError } from '../components/StatusMessage.jsx';
 import { Summary } from '../components/Summary.jsx';
 import { Sweety } from '../components/Sweety.jsx';
+import { WeekStrip } from '../components/WeekStrip.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { api } from '../lib/api.js';
-import { addDays, formatLong, today } from '../lib/dates.js';
+import { addDays, formatLong, isDate, today } from '../lib/dates.js';
+import { dayQuery } from '../lib/queries.js';
 import { firstEmptySlot, SLOTS, slotLabel } from '../lib/slots.js';
 import { summarise } from '../lib/summary.js';
 
 export function LogPage() {
   // /log?date=2026-10-15&edit=morning opens that day with that reading in the form.
+  // With slot=morning instead, the form is ready to add one there.
   const [params, setParams] = useSearchParams();
-  const date = params.get('date') || today();
+  const date = isDate(params.get('date')) ? params.get('date') : today();
   const isFuture = date > today();
 
-  const loadDay = useCallback(() => api.report('daily', date), [date]);
-  const { data, error, loading, reload } = useApi(loadDay);
+  const { data, error, loading, reload } = useApi(dayQuery(date));
 
   const valueRef = useRef(null);
-  const [chosenSlot, setChosenSlot] = useState(null); // null: let the app suggest one
+  const [chosenSlot, setChosenSlot] = useState(() => {
+    const asked = params.get('slot');
+    return SLOTS.some(({ id }) => id === asked) ? asked : null; // null: let the app suggest one
+  });
   const [hasProblem, setHasProblem] = useState(false);
   const [formVersion, setFormVersion] = useState(0); // a new version starts a fresh form
   const [notice, setNotice] = useState('');
@@ -81,12 +87,16 @@ export function LogPage() {
     }
   }
 
+  const [weekday, ...dayAndMonth] = formatLong(date).split(' ');
+
   return (
     <>
       <div className="day-header">
         <h1>
-          {date === today() && 'Today, '}
-          {formatLong(date)}
+          {date === today() ? 'Today' : weekday}
+          <span>
+            {date === today() && `, ${weekday}`} {dayAndMonth.join(' ')}
+          </span>
         </h1>
         <div className="day-nav">
           {date !== today() && (
@@ -102,13 +112,7 @@ export function LogPage() {
           >
             <ChevronLeft aria-hidden="true" />
           </button>
-          <input
-            type="date"
-            aria-label="Go to date"
-            value={date}
-            max={today()}
-            onChange={(event) => event.target.value && show(event.target.value)}
-          />
+          <DatePicker label="Go to date" value={date} max={today()} onChange={(next) => show(next)} />
           <button
             type="button"
             className="button button-icon"
@@ -121,6 +125,8 @@ export function LogPage() {
         </div>
       </div>
 
+      <WeekStrip date={date} readings={data.week} onPick={(day) => show(day)} />
+
       <div className="log" aria-busy={loading}>
         <DayWheel
           readings={readings}
@@ -129,51 +135,53 @@ export function LogPage() {
           mood={hasProblem ? 'worried' : 'calm'}
         />
 
-        <section className="log-form panel" aria-label={editing ? 'Edit reading' : 'Add a reading'}>
-          <div className="log-form-header">
-            <h2>{editing ? 'Edit reading' : isFull ? 'All four are in' : 'Add a reading'}</h2>
-            {editing && (
-              <DeleteButton
-                key={editing.id}
-                label={`the ${slotLabel(editing.slot)} reading`}
-                onDelete={remove}
+        <div className="log-side">
+          <Summary summary={summarise(readings)} readings={readings} isCompact />
+          <section className="log-form panel" aria-label={editing ? 'Edit reading' : 'Add a reading'}>
+            <div className="log-form-header">
+              <h2>{editing ? 'Edit reading' : isFull ? 'All four are in' : 'Add a reading'}</h2>
+              {editing && (
+                <DeleteButton
+                  key={editing.id}
+                  label={`the ${slotLabel(editing.slot)} reading`}
+                  onDelete={remove}
+                />
+              )}
+            </div>
+            {deleteError && <ErrorText>{deleteError}</ErrorText>}
+            {isFuture && <ErrorText>Date cannot be in the future.</ErrorText>}
+
+            {isFull && !editing && (
+              <div className="all-done">
+                <Sweety size={84} mood="happy" />
+                <p>You can add only 4 readings per day. Pick one to change or delete it.</p>
+              </div>
+            )}
+            {!isFuture && (editing || !isFull) && (
+              <ReadingForm
+                // The date is part of the key, so a form never keeps the day it was opened on.
+                key={`${date} ${formVersion} ${editing?.id}`}
+                initial={editing ?? { date }}
+                slot={slot}
+                onSlotChange={setChosenSlot}
+                onSave={save}
+                onProblem={setHasProblem}
+                onCancel={editing && (() => show(date))}
+                valueRef={valueRef}
+                autoFocus={Boolean(editing)}
               />
             )}
-          </div>
-          {deleteError && <ErrorText>{deleteError}</ErrorText>}
-          {isFuture && <ErrorText>Date cannot be in the future.</ErrorText>}
 
-          {isFull && !editing && (
-            <div className="all-done">
-              <Sweety size={84} mood="happy" />
-              <p>You can add only 4 readings per day. Pick one to change or delete it.</p>
-            </div>
-          )}
-          {!isFuture && (editing || !isFull) && (
-            <ReadingForm
-              key={`${formVersion} ${editing?.id}`}
-              initial={editing ?? { date }}
-              slot={slot}
-              onSlotChange={setChosenSlot}
-              onSave={save}
-              onProblem={setHasProblem}
-              onCancel={editing && (() => show(date))}
-              valueRef={valueRef}
-              autoFocus={Boolean(editing)}
-            />
-          )}
-
-          <p className="notice" role="status">
-            {notice && (
-              <>
-                <CircleCheck size={20} aria-hidden="true" /> {notice}
-              </>
-            )}
-          </p>
-        </section>
+            <p className="notice" role="status">
+              {notice && (
+                <>
+                  <CircleCheck size={20} aria-hidden="true" /> {notice}
+                </>
+              )}
+            </p>
+          </section>
+        </div>
       </div>
-
-      {readings.length > 0 && <Summary summary={summarise(readings)} readings={readings} />}
     </>
   );
 }

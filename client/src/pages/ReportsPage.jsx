@@ -1,13 +1,14 @@
-import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { DatePicker } from '../components/DatePicker.jsx';
 import { MonthChart } from '../components/LazyMonthChart.jsx';
+import { DayTable, DayTableKey } from '../components/DayTable.jsx';
+import { DayReadings, SlotAverages } from '../components/SlotFigures.jsx';
 import { EmptyState, Loading, LoadError } from '../components/StatusMessage.jsx';
 import { Summary } from '../components/Summary.jsx';
 import { useSlidingPill } from '../hooks/useSlidingPill.js';
 import { useApi } from '../hooks/useApi.js';
-import { api } from '../lib/api.js';
-import { formatDate, formatRange, formatShort, today } from '../lib/dates.js';
-import { SLOTS, slotLabel } from '../lib/slots.js';
+import { formatRange, isDate, today } from '../lib/dates.js';
+import { reportQuery } from '../lib/queries.js';
 import { toDailyRows } from '../lib/summary.js';
 
 const TYPES = [
@@ -19,11 +20,10 @@ const TYPES = [
 export function ReportsPage() {
   const [params, setParams] = useSearchParams();
   const type = params.get('type') || 'daily';
-  const date = params.get('date') || today();
+  const date = isDate(params.get('date')) ? params.get('date') : today();
 
   const picker = useSlidingPill('[aria-pressed="true"]', type);
-  const load = useCallback(() => api.report(type, date), [type, date]);
-  const { data, error, loading, reload } = useApi(load);
+  const { data, error, loading, reload } = useApi(reportQuery(type, date));
 
   return (
     <>
@@ -43,17 +43,15 @@ export function ReportsPage() {
               </button>
             ))}
           </div>
-          <label className="report-date">
-            Selected date
-            <input
-              type="date"
+          <div className="report-date">
+            <span aria-hidden="true">Selected date</span>
+            <DatePicker
+              label="Selected date"
               value={date}
               max={today()}
-              onChange={(event) =>
-                event.target.value && setParams({ type, date: event.target.value })
-              }
+              onChange={(next) => setParams({ type, date: next })}
             />
-          </label>
+          </div>
         </div>
       </div>
 
@@ -91,78 +89,28 @@ function Report({ report }) {
     <>
       <h2 className="report-range">{formatRange(from, to)}</h2>
       <Summary summary={summary} readings={readings} showDates={!isDaily} />
-      {isDaily ? (
-        <ReadingList readings={readings} />
-      ) : (
-        <>
-          <MonthChart report={report} />
-          <DailyTable report={report} />
-        </>
-      )}
+      {isDaily ? <DayReadings readings={readings} /> : <MonthDetails report={report} />}
     </>
   );
 }
 
-function ReadingList({ readings }) {
+function MonthDetails({ report }) {
+  const newestFirst = toDailyRows(report).reverse();
   return (
-    <table className="table table-narrow panel">
-      <caption>Readings on {formatDate(readings[0].date)}</caption>
-      <thead>
-        <tr>
-          <th scope="col">Time slot</th>
-          <th scope="col" className="numeric">
-            mg/dl
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {readings.map((reading) => (
-          <tr key={reading.id}>
-            <td>{slotLabel(reading.slot)}</td>
-            <td className="numeric">{reading.value}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-/** The chart's figures as text, for anyone who would rather read than hover. */
-function DailyTable({ report }) {
-  const rows = toDailyRows(report).filter((row) => row.average !== null);
-  return (
-    <details className="daily-table">
-      <summary>Show the figures as a table</summary>
-      <div className="table-scroll">
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">Date</th>
-              {SLOTS.map(({ id, label }) => (
-                <th key={id} scope="col" className="numeric">
-                  {label}
-                </th>
-              ))}
-              <th scope="col" className="numeric">
-                Average
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.date}>
-                <td>{formatShort(row.date)}</td>
-                {SLOTS.map(({ id }) => (
-                  <td key={id} className="numeric">
-                    {row[id] ?? '–'}
-                  </td>
-                ))}
-                <td className="numeric">{row.average.toFixed(1)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <>
+      <div className="report-figures">
+        <MonthChart report={report} />
+        <SlotAverages readings={report.readings} />
       </div>
-    </details>
+      <section className="month">
+        <div className="page-header">
+          <h2>Day by day</h2>
+          <DayTableKey />
+        </div>
+        <div className="panel table-panel">
+          <DayTable rows={newestFirst} label="Day by day" showAverage />
+        </div>
+      </section>
+    </>
   );
 }
