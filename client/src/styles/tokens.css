@@ -1,0 +1,67 @@
+/*
+ * Sweety's design system.
+ *
+ * The name comes from the sweetie, a green citrus. Green is the rind and carries
+ * the brand. Orange is the flesh and only ever means "a recorded reading".
+ * Yellow is for the one main action on green.
+ *
+ * Text is set in Atkinson Hyperlegible, drawn for people with low vision, because
+ * diabetes often affects eyesight. Body text is 18px for the same reason.
+ */
+:root {
+  /* Brand */
+  --grove: #0b5d3b;
+  --grove-deep: #07452b;
+  --rind: #ffc629;
+  --rind-hover: #ffd55c;
+
+  /* Readings */
+  --flesh: #ffa33a;
+  --flesh-hover: #ffb35c;
+  --pith: #fff8e1;
+  --pith-deep: #fdecbd;
+  --average: #c2410c; /* chart line */
+  --reading: #f3ad7c; /* chart dots */
+
+  /* Neutrals, all leaning green */
+  --ink: #10241a;
+  --ink-soft: #476054;
+  --surface: #ffffff;
+  --ground: #f3f7ee;
+  --line: #d7e2d2;
+  --control-line: #7f9488;
+
+  /* States */
+  --danger: #b3261e;
+  --danger-hover: #8f1d17;
+
+  /* Type */
+  --font-display: 'Gabarito Variable', 'Trebuchet MS', sans-serif;
+  --font-text: 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif;
+  --text-small: 0.9375rem;
+  --text-body: 1.125rem;
+  --text-large: 1.3125rem;
+  --title-small: 1.5rem;
+  --title: clamp(1.875rem, 1.4rem + 2vw, 2.625rem);
+  --title-large: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
+  --title-hero: clamp(2.75rem, 1.4rem + 5.6vw, 5.75rem);
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  /* Shape */
+  --radius: 0.75rem;
+  --radius-large: 1.5rem;
+  --page: 72rem;
+  --gutter: clamp(1.125rem, 4vw, 2.5rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
