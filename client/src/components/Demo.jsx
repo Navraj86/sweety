@@ -4,6 +4,7 @@ import { ApiError } from '../lib/api.js';
 import { sampleDay } from '../lib/sampleData.js';
 import { firstEmptySlot, slotLabel } from '../lib/slots.js';
 import { summarise } from '../lib/summary.js';
+import { Glass } from './Glass.jsx';
 import { DayWheel } from './DayWheel.jsx';
 import { ReadingForm } from './ReadingForm.jsx';
 
@@ -12,6 +13,7 @@ export function Demo() {
   const [readings, setReadings] = useState(sampleDay);
   const [editing, setEditing] = useState(null);
   const [chosenSlot, setChosenSlot] = useState(null);
+  const [hasProblem, setHasProblem] = useState(false);
   const [formVersion, setFormVersion] = useState(0); // a new version starts a fresh form
   const valueRef = useRef(null);
 
@@ -21,6 +23,7 @@ export function Demo() {
   function startForm(reading = null) {
     setEditing(reading);
     setChosenSlot(null);
+    setHasProblem(false);
     setFormVersion((version) => version + 1);
   }
 
@@ -42,31 +45,36 @@ export function Demo() {
   }
 
   return (
-    <section className="demo" aria-label="Try the log with sample readings">
-      <div className="demo-bar">
-        <h2>{formatLong(today())}</h2>
-        <p>Sample readings. Try adding one.</p>
-      </div>
-      <div className="demo-body">
-        <DayWheel
-          readings={readings}
-          activeSlot={editing?.slot ?? slot}
-          onPick={pickSegment}
-        />
-        <div className="demo-side">
-          <ReadingForm
-            key={formVersion}
-            initial={editing ?? { date: today() }}
-            slot={slot}
-            onSlotChange={setChosenSlot}
-            onSave={save}
-            onCancel={editing ? () => startForm() : undefined}
-            valueRef={valueRef}
+    <section className="demo glass" aria-label="Try the log with sample readings">
+      <Glass refract={false} />
+      <div className="demo-panel">
+        <div className="demo-bar">
+          <h2>{formatLong(today())}</h2>
+          <p>Sample readings. Try adding one.</p>
+        </div>
+        <div className="demo-body">
+          <DayWheel
+            readings={readings}
+            activeSlot={editing?.slot ?? slot}
+            onPick={pickSegment}
+            mood={hasProblem ? 'worried' : 'calm'}
           />
-          <p className="demo-summary" role="status">
-            Average <strong>{summary.average.toFixed(1)}</strong>, highest{' '}
-            <strong>{summary.highest}</strong>, lowest <strong>{summary.lowest}</strong>
-          </p>
+          <div className="demo-side">
+            <ReadingForm
+              key={formVersion}
+              initial={editing ?? { date: today() }}
+              slot={slot}
+              onSlotChange={setChosenSlot}
+              onSave={save}
+              onProblem={setHasProblem}
+              onCancel={editing ? () => startForm() : undefined}
+              valueRef={valueRef}
+            />
+            <p className="demo-summary" role="status">
+              Average <strong>{summary.average.toFixed(1)}</strong>, highest{' '}
+              <strong>{summary.highest}</strong>, lowest <strong>{summary.lowest}</strong>
+            </p>
+          </div>
         </div>
       </div>
     </section>

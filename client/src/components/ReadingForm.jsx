@@ -13,9 +13,10 @@ import { ErrorText, Field } from './Field.jsx';
  *
  * `onSave` receives { date, slot, value } and may throw an error with a `fields`
  * map ({ slot: 'message' }), which is shown next to the matching input.
+ * `onProblem` is told whether the form currently has something to correct.
  * Give the form a new `key` to start again with fresh values.
  */
-export function ReadingForm({ initial, slot, onSlotChange, onSave, onCancel, valueRef, autoFocus }) {
+export function ReadingForm({ initial, slot, onSlotChange, onSave, onCancel, onProblem, valueRef, autoFocus }) {
   const radioName = useId();
   const [date, setDate] = useState(initial.date);
   const [value, setValue] = useState(String(initial.value ?? ''));
@@ -23,14 +24,20 @@ export function ReadingForm({ initial, slot, onSlotChange, onSave, onCancel, val
   const [saving, setSaving] = useState(false);
   const isEditing = Boolean(initial.id);
 
-  const clearError = (field) => setErrors((current) => ({ ...current, [field]: undefined }));
+  function clearError(field) {
+    setErrors((current) => ({ ...current, [field]: undefined }));
+    onProblem?.(false);
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
     const problems = validateReading({ date, value }, today());
     setErrors(problems);
     if (problems.value) event.currentTarget.querySelector('.value-input').focus();
-    if (Object.keys(problems).length > 0) return;
+    if (Object.keys(problems).length > 0) {
+      onProblem?.(true);
+      return;
+    }
 
     setSaving(true);
     try {
@@ -38,6 +45,7 @@ export function ReadingForm({ initial, slot, onSlotChange, onSave, onCancel, val
     } catch (error) {
       const hasFields = Object.keys(error.fields ?? {}).length > 0;
       setErrors(hasFields ? error.fields : { form: error.message });
+      onProblem?.(true);
     } finally {
       setSaving(false);
     }

@@ -5,8 +5,9 @@ import { DayWheel } from '../components/DayWheel.jsx';
 import { DeleteButton } from '../components/DeleteButton.jsx';
 import { ErrorText } from '../components/Field.jsx';
 import { ReadingForm } from '../components/ReadingForm.jsx';
-import { LoadError } from '../components/StatusMessage.jsx';
+import { Loading, LoadError } from '../components/StatusMessage.jsx';
 import { Summary } from '../components/Summary.jsx';
+import { Sweety } from '../components/Sweety.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { api } from '../lib/api.js';
 import { addDays, formatLong, today } from '../lib/dates.js';
@@ -24,6 +25,7 @@ export function LogPage() {
 
   const valueRef = useRef(null);
   const [chosenSlot, setChosenSlot] = useState(null); // null: let the app suggest one
+  const [hasProblem, setHasProblem] = useState(false);
   const [formVersion, setFormVersion] = useState(0); // a new version starts a fresh form
   const [notice, setNotice] = useState('');
   const [deleteError, setDeleteError] = useState('');
@@ -31,6 +33,7 @@ export function LogPage() {
   /** Moves to a day, with one of its readings in the form when `edit` names its slot. */
   function show(nextDate, edit) {
     setChosenSlot(null);
+    setHasProblem(false);
     setFormVersion((version) => version + 1);
     setNotice('');
     setDeleteError('');
@@ -38,7 +41,7 @@ export function LogPage() {
   }
 
   if (error) return <LoadError error={error} onRetry={reload} />;
-  if (!data) return <p className="loading">Loading your readings…</p>;
+  if (!data) return <Loading>Loading your readings…</Loading>;
 
   // While another day loads, `data` still holds the previous one. Do not mix them up.
   const isCurrent = data.report.to === date;
@@ -123,9 +126,10 @@ export function LogPage() {
           readings={readings}
           activeSlot={isFull && !editing ? null : (editing?.slot ?? slot)}
           onPick={pickSegment}
+          mood={hasProblem ? 'worried' : 'calm'}
         />
 
-        <section className="log-form" aria-label={editing ? 'Edit reading' : 'Add a reading'}>
+        <section className="log-form panel" aria-label={editing ? 'Edit reading' : 'Add a reading'}>
           <div className="log-form-header">
             <h2>{editing ? 'Edit reading' : isFull ? 'All four are in' : 'Add a reading'}</h2>
             {editing && (
@@ -140,7 +144,10 @@ export function LogPage() {
           {isFuture && <ErrorText>Date cannot be in the future.</ErrorText>}
 
           {isFull && !editing && (
-            <p>You can add only 4 readings per day. Pick one to change or delete it.</p>
+            <div className="all-done">
+              <Sweety size={84} mood="happy" />
+              <p>You can add only 4 readings per day. Pick one to change or delete it.</p>
+            </div>
           )}
           {!isFuture && (editing || !isFull) && (
             <ReadingForm
@@ -149,6 +156,7 @@ export function LogPage() {
               slot={slot}
               onSlotChange={setChosenSlot}
               onSave={save}
+              onProblem={setHasProblem}
               onCancel={editing && (() => show(date))}
               valueRef={valueRef}
               autoFocus={Boolean(editing)}

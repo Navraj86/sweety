@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { DeleteButton } from '../components/DeleteButton.jsx';
 import { ErrorText } from '../components/Field.jsx';
-import { EmptyState, LoadError } from '../components/StatusMessage.jsx';
+import { EmptyState, Loading, LoadError } from '../components/StatusMessage.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { api } from '../lib/api.js';
 import { formatDate } from '../lib/dates.js';
@@ -18,7 +18,7 @@ export function HistoryPage() {
   const [deleteError, setDeleteError] = useState('');
 
   if (error) return <LoadError error={error} onRetry={reload} />;
-  if (!data) return <p className="loading">Loading your readings…</p>;
+  if (!data) return <Loading>Loading your readings…</Loading>;
 
   const { readings, total, totalPages } = data;
   if (total === 0) {
@@ -58,42 +58,44 @@ export function HistoryPage() {
       </div>
       {deleteError && <ErrorText>{deleteError}</ErrorText>}
 
-      <table className="table history" aria-busy={loading}>
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Time slot</th>
-            <th scope="col" className="numeric">
-              mg/dl
-            </th>
-            <th scope="col">
-              <span className="visually-hidden">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {readings.map(({ id, date, slot, value }) => {
-            const label = `${slotLabel(slot)}, ${formatDate(date)}`;
-            return (
-              <tr key={id}>
-                <td>{formatDate(date)}</td>
-                <td>{slotLabel(slot)}</td>
-                <td className="numeric">{value}</td>
-                <td className="row-actions">
-                  <Link
-                    className="button button-quiet"
-                    to={`/log?date=${date}&edit=${slot}`}
-                    aria-label={`Edit ${label}`}
-                  >
-                    <Pencil size={18} aria-hidden="true" /> Edit
-                  </Link>
-                  <DeleteButton label={label} onDelete={() => remove(id)} />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="panel table-panel">
+        <table className="table history" aria-busy={loading}>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Time slot</th>
+              <th scope="col" className="numeric">
+                mg/dl
+              </th>
+              <th scope="col">
+                <span className="visually-hidden">Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {readings.map(({ id, date, slot, value }) => {
+              const label = `${slotLabel(slot)}, ${formatDate(date)}`;
+              return (
+                <tr key={id}>
+                  <td>{formatDate(date)}</td>
+                  <td>{slotLabel(slot)}</td>
+                  <td className="numeric">{value}</td>
+                  <td className="row-actions">
+                    <Link
+                      className="button button-quiet"
+                      to={`/log?date=${date}&edit=${slot}`}
+                      aria-label={`Edit ${label}`}
+                    >
+                      <Pencil size={18} aria-hidden="true" /> Edit
+                    </Link>
+                    <DeleteButton label={label} onDelete={() => remove(id)} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
       {totalPages > 1 && (
         <nav className="pagination" aria-label="Pages">

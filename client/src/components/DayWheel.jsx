@@ -1,8 +1,9 @@
 import { Plus } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion.js';
 import { SLOTS, slotLabel } from '../lib/slots.js';
 import { AnimatedNumber } from './AnimatedNumber.jsx';
+import { Sweety } from './Sweety.jsx';
 
 // Where the middle of the fruit is, seen from each segment.
 const CORE = {
@@ -12,17 +13,30 @@ const CORE = {
   after_dinner: '0% 0%',
 };
 const DROPS = 9;
+const EMPTY = 118; // percent down, so that the wave on top is out of sight too
 
 /**
  * The day as a citrus cut in four. The slots read left to right, then down, in the
- * same places as in the reading form. Recorded segments fill with juice.
+ * same places as in the reading form. Recorded segments fill up with juice.
  */
-export function DayWheel({ readings, activeSlot, onPick }) {
+export function DayWheel({ readings, activeSlot, onPick, mood = 'calm' }) {
   const wheel = useRef(null);
   const filledBefore = useRef(null); // null until the first render is on screen
 
   const valueOf = (slot) => readings.find((reading) => reading.slot === slot)?.value;
   const filledKey = SLOTS.map(({ id }) => valueOf(id) ?? '').join();
+
+  // Sweety is pleased for a moment whenever a reading is added to the day on screen.
+  const [isHappy, setIsHappy] = useState(false);
+  const countBefore = useRef(readings.length);
+  useEffect(() => {
+    const isOneMore = readings.length === countBefore.current + 1;
+    countBefore.current = readings.length;
+    if (!isOneMore) return undefined;
+    setIsHappy(true);
+    const timer = setTimeout(() => setIsHappy(false), 1800);
+    return () => clearTimeout(timer);
+  }, [readings.length]);
 
   const { contextSafe } = useGSAP(
     () => {
@@ -35,19 +49,25 @@ export function DayWheel({ readings, activeSlot, onPick }) {
       const changed = SLOTS.filter(({ id }) => !isFirst && before[id] !== after[id]);
 
       if (prefersReducedMotion()) {
-        SLOTS.forEach(({ id }) => gsap.set(juice(id), { scale: after[id] ? 1 : 0 }));
+        SLOTS.forEach(({ id }) => gsap.set(juice(id), { yPercent: after[id] ? 0 : EMPTY }));
         return;
       }
 
       SLOTS.forEach(({ id }, index) => {
+        const delay = isFirst ? 0.1 + index * 0.12 : 0;
+        if (isFirst) gsap.set(juice(id), { yPercent: EMPTY });
         gsap.to(juice(id), {
-          scale: after[id] ? 1 : 0,
-          transformOrigin: CORE[id],
-          duration: after[id] ? 0.7 : 0.35,
-          ease: after[id] ? 'power3.out' : 'power2.in',
-          delay: isFirst ? 0.1 + index * 0.08 : 0,
+          yPercent: after[id] ? 0 : EMPTY,
+          duration: after[id] ? 1.1 : 0.6,
+          ease: after[id] ? 'power2.out' : 'power2.in',
+          delay,
           overwrite: true,
         });
+        gsap.fromTo(
+          juice(id).firstChild,
+          { xPercent: -50 },
+          { xPercent: 0, duration: 1.2, ease: 'sine.out', delay, overwrite: true },
+        );
       });
 
       // A squeeze of juice when the user adds or changes one reading.
@@ -88,7 +108,11 @@ export function DayWheel({ readings, activeSlot, onPick }) {
             onPointerDown={(event) => press(event, 0.97)}
             onPointerUp={(event) => press(event, 1.03)}
           >
-            <span className="segment-juice" aria-hidden="true" />
+            <span className="segment-juice" aria-hidden="true">
+              <svg viewBox="0 0 800 60" preserveAspectRatio="none">
+                <path d="M0 60C70 0 130 0 200 30S330 60 400 60C470 0 530 0 600 30S730 60 800 60Z" />
+              </svg>
+            </span>
             <span className="segment-label">
               {label}
               {hint && <span className="segment-hint">{hint}</span>}
@@ -105,9 +129,12 @@ export function DayWheel({ readings, activeSlot, onPick }) {
           </button>
         );
       })}
+      <span className="wheel-core" aria-hidden="true">
+        <Sweety mood={isHappy ? 'happy' : mood} />
+      </span>
       <svg className="wheel-drops" viewBox="-100 -100 200 200" aria-hidden="true">
         {Array.from({ length: DROPS }, (_, index) => (
-          <circle key={index} r={1.5 + (index % 3)} fill="var(--flesh)" />
+          <circle key={index} r={1.5 + (index % 3)} fill="url(#juice)" />
         ))}
       </svg>
     </div>

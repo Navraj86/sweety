@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { MonthChart } from '../components/LazyMonthChart.jsx';
-import { EmptyState, LoadError } from '../components/StatusMessage.jsx';
+import { EmptyState, Loading, LoadError } from '../components/StatusMessage.jsx';
 import { Summary } from '../components/Summary.jsx';
 import { useSlidingPill } from '../hooks/useSlidingPill.js';
 import { useApi } from '../hooks/useApi.js';
@@ -58,7 +58,7 @@ export function ReportsPage() {
       </div>
 
       {error && <LoadError error={error} onRetry={reload} />}
-      {!error && !data && <p className="loading">Building your report…</p>}
+      {!error && !data && <Loading>Building your report…</Loading>}
       {data && (
         <div className="report" aria-busy={loading}>
           <Report report={data.report} />
@@ -105,7 +105,7 @@ function Report({ report }) {
 
 function ReadingList({ readings }) {
   return (
-    <table className="table table-narrow">
+    <table className="table table-narrow panel">
       <caption>Readings on {formatDate(readings[0].date)}</caption>
       <thead>
         <tr>
