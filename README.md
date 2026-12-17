@@ -13,6 +13,8 @@ Built with Node.js, Express, PostgreSQL and React.
 - Clear messages when a value, date or slot is not allowed.
 - Daily, month-to-date and previous-month reports with the highest, lowest and average reading.
 
+- The week at a glance in the log, averages by time of day in the reports, and a history with one row per day.
+
 Bonus tasks: pagination, a month chart, Docker, and tests for the reading form.
 
 ## Getting started
@@ -58,7 +60,7 @@ PostgreSQL must be running.
 ```sh
 npm test                  # everything
 npm test -w server        # API only
-npm test -w client        # reading form only
+npm test -w client        # reading form, date picker and log page
 ```
 
 The API tests run against a real database, named in `TEST_DATABASE_URL`. It is created for you and wiped on every run, so its name has to end in `_test`.
@@ -91,14 +93,14 @@ client/
 
 ## API
 
-Every route except register, login and logout needs the session cookie.
+The readings and reports routes need the session cookie.
 
 | Method and path                  | What it does                                              |
 | -------------------------------- | --------------------------------------------------------- |
 | `POST /api/auth/register`        | Creates an account and logs in                            |
 | `POST /api/auth/login`           | Logs in                                                   |
 | `POST /api/auth/logout`          | Logs out                                                  |
-| `GET /api/auth/me`               | The current user                                          |
+| `GET /api/auth/me`               | The current user, or `null` when logged out               |
 | `GET /api/readings?page=1&limit=20` | Readings, newest first                                 |
 | `POST /api/readings`             | Adds `{ date, slot, value }`                              |
 | `PUT /api/readings/:id`          | Replaces a reading                                        |
@@ -127,8 +129,13 @@ Errors look like this. `fields` is there when a form field is at fault:
 - Validation runs in the browser for quick feedback and again in the API, which is the one that counts.
 - A report loads the readings in its range and adds them up in JavaScript. That is at most 124 rows, and the chart needs them anyway.
 - Motion uses GSAP and is set up in one place, `client/src/lib/motion.js`. With "reduce motion" switched on in the system settings, nothing moves.
-- The logo is alive: `Sweety.jsx` is one small SVG that follows the pointer and reacts to the form. It is used in the header, the day wheel, the log in card and the empty states.
-- The glass (`Glass.jsx`) bends what is behind it with an SVG filter, which only Chromium browsers support. Safari and Firefox show frosted glass instead.
+- The logo is alive: `Sweety.jsx` is one small SVG that looks at what matters, such as the next empty slot, and reacts to the form. Only one is lively on a page. The one in the header keeps still until you point at it.
+- The glass (`Glass.jsx`) bends what is behind it with an SVG filter, which only Chromium browsers support. Phones, Safari and Firefox show frosted glass instead.
+
+- The orange tint in the tables shows how high a value is compared with the others. It does not judge the value.
+- Pages keep their last answer and refresh it in the background (`useApi.js`), so moving between them does not flash a loading message. The answers are dropped when the user logs out.
+- The date picker is our own, because the browser's calendar cannot be styled. It works with the arrow, Page Up/Down, Home, End and Escape keys.
+- Speed: the production build scores 100 in every Lighthouse category on the desktop. On a simulated slow phone the landing page scores about 94 to 98 for performance and the other pages 99 to 100.
 
 ### With more time
 
