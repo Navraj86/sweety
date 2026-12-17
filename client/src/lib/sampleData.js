@@ -12,15 +12,25 @@ const DAYS = [
   [99, 140, 148, 135],
 ];
 
-export function sampleReport() {
-  const to = today();
-  const from = addDays(to, 1 - DAYS.length);
-  const readings = DAYS.flatMap((values, day) =>
+function toReport(from, days) {
+  const readings = days.flatMap((values, day) =>
     values.flatMap((value, index) =>
       value === null ? [] : [{ date: addDays(from, day), slot: SLOTS[index].id, value }],
     ),
   );
-  return { from, to, readings };
+  return { from, to: addDays(from, days.length - 1), readings };
+}
+
+/** Three weeks that end today. */
+export const sampleReport = () => toReport(addDays(today(), 1 - DAYS.length), DAYS);
+
+/** The whole calendar month before this one, a little higher than the current weeks. */
+export function samplePreviousMonth() {
+  const to = addDays(`${today().slice(0, 7)}-01`, -1);
+  const days = Array.from({ length: Number(to.slice(8)) }, (_, index) =>
+    DAYS[(index * 4) % DAYS.length].map((value) => value && value + 7),
+  );
+  return toReport(`${to.slice(0, 7)}-01`, days);
 }
 
 export const sampleDay = () => [

@@ -3,7 +3,7 @@ import limes from '../assets/lime.webp';
 export function EmptyState({ title, children, action }) {
   return (
     <div className="empty">
-      <img src={limes} alt="" width="973" height="545" />
+      <img src={limes} alt="" width="1946" height="1090" />
       <h2>{title}</h2>
       <p>{children}</p>
       {action}
