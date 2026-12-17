@@ -12,6 +12,13 @@ const CORE = {
   after_lunch: '100% 0%',
   after_dinner: '0% 0%',
 };
+// Where Sweety looks from the core: at the slot that the next reading goes to.
+const GAZE = {
+  morning: { x: -0.8, y: 0.6 },
+  after_breakfast: { x: 0.8, y: 0.6 },
+  after_lunch: { x: -0.8, y: -0.6 },
+  after_dinner: { x: 0.8, y: -0.6 },
+};
 const DROPS = 9;
 const EMPTY = 118; // percent down, so that the wave on top is out of sight too
 
@@ -45,26 +52,29 @@ export function DayWheel({ readings, activeSlot, onPick, mood = 'calm' }) {
       const after = Object.fromEntries(SLOTS.map(({ id }) => [id, valueOf(id)]));
       filledBefore.current = after;
 
-      const juice = (slot) => wheel.current.querySelector(`.segment-${slot} .segment-juice`);
+      const juices = gsap.utils.toArray('.segment-juice', wheel.current); // in slot order
+      const isFilled = (index) => Boolean(after[SLOTS[index].id]);
+      const level = (index) => (isFilled(index) ? 0 : EMPTY);
       const changed = SLOTS.filter(({ id }) => !isFirst && before[id] !== after[id]);
 
       if (prefersReducedMotion()) {
-        SLOTS.forEach(({ id }) => gsap.set(juice(id), { yPercent: after[id] ? 0 : EMPTY }));
+        gsap.set(juices, { yPercent: level });
         return;
       }
 
-      SLOTS.forEach(({ id }, index) => {
+      if (isFirst) gsap.set(juices, { yPercent: EMPTY });
+      juices.forEach((juice, index) => {
+        if (isFirst && !isFilled(index)) return; // empty already
         const delay = isFirst ? 0.1 + index * 0.12 : 0;
-        if (isFirst) gsap.set(juice(id), { yPercent: EMPTY });
-        gsap.to(juice(id), {
-          yPercent: after[id] ? 0 : EMPTY,
-          duration: after[id] ? 1.1 : 0.6,
-          ease: after[id] ? 'power2.out' : 'power2.in',
+        gsap.to(juice, {
+          yPercent: level(index),
+          duration: isFilled(index) ? 1.1 : 0.6,
+          ease: isFilled(index) ? 'power2.out' : 'power2.in',
           delay,
           overwrite: true,
         });
         gsap.fromTo(
-          juice(id).firstChild,
+          juice.firstChild,
           { xPercent: -50 },
           { xPercent: 0, duration: 1.2, ease: 'sine.out', delay, overwrite: true },
         );
@@ -130,7 +140,7 @@ export function DayWheel({ readings, activeSlot, onPick, mood = 'calm' }) {
         );
       })}
       <span className="wheel-core" aria-hidden="true">
-        <Sweety mood={isHappy ? 'happy' : mood} />
+        <Sweety mood={isHappy ? 'happy' : mood} gaze={GAZE[activeSlot]} />
       </span>
       <svg className="wheel-drops" viewBox="-100 -100 200 200" aria-hidden="true">
         {Array.from({ length: DROPS }, (_, index) => (

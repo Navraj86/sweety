@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import oranges from '../assets/orange-pair.webp';
+import orangesSmall from '../assets/orange-pair-small.webp';
 import { ErrorText, Field, PasswordField } from '../components/Field.jsx';
 import { Glass } from '../components/Glass.jsx';
 import { Logo } from '../components/Logo.jsx';
 import { Sweety } from '../components/Sweety.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
+
+const AT_THE_FORM = { x: 0.35, y: -0.9 };
 
 const COPY = {
   login: { title: 'Welcome back', submit: 'Log in', busy: 'Logging in…' },
@@ -16,7 +19,7 @@ export function AuthPage({ mode }) {
   const auth = useAuth();
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
-  const [isSecret, setIsSecret] = useState(false); // a hidden password is being typed
+  const [typingIn, setTypingIn] = useState(null); // the type of the input in use
   const isRegister = mode === 'register';
   const copy = COPY[mode];
 
@@ -48,14 +51,18 @@ export function AuthPage({ mode }) {
         <Sweety
           size={104}
           className="auth-sweety"
-          mood={isSecret ? 'shy' : Object.keys(errors).length > 0 ? 'worried' : 'calm'}
+          // Sweety reads along, but not while a hidden password is typed.
+          gaze={typingIn ? AT_THE_FORM : undefined}
+          mood={
+            typingIn === 'password' ? 'shy' : Object.keys(errors).length > 0 ? 'worried' : 'calm'
+          }
         />
         <div className="auth-panel">
           <h1>{copy.title}</h1>
           <form
             onSubmit={handleSubmit}
-            onFocus={(event) => setIsSecret(event.target.type === 'password')}
-            onBlur={() => setIsSecret(false)}
+            onFocus={(event) => setTypingIn(event.target.type)}
+            onBlur={() => setTypingIn(null)}
             noValidate
           >
             {isRegister && (
@@ -88,7 +95,15 @@ export function AuthPage({ mode }) {
         </div>
       </main>
 
-      <img className="auth-fruit" src={oranges} alt="" width="1496" height="966" />
+      <img
+        className="auth-fruit"
+        src={oranges}
+        srcSet={`${orangesSmall} 900w, ${oranges} 1496w`}
+        sizes="clamp(16rem, 46vw, 42rem)"
+        alt=""
+        width="1496"
+        height="966"
+      />
     </div>
   );
 }

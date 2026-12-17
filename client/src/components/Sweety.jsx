@@ -7,54 +7,37 @@ const EYES = [
   { side: 'right', turn: 0.34 },
 ];
 const BALL = 40;
-const REST = { x: 0, y: 0.08 };
-const IDLE_AFTER = 3; // seconds without the pointer before the eyes wander
+const AHEAD = { x: 0, y: 0.08 };
 
 /**
- * The live logo: a small orange that watches the pointer, blinks and reacts.
+ * The live logo: a small orange that blinks, looks around and reacts.
  * Moods: 'calm', 'happy' (smiling eyes), 'shy' (eyes shut) and 'worried'.
+ *
+ * `gaze` is where it looks, from -1 to 1 each way. It should point at what matters on
+ * the page. Only one Sweety on a page is lively, so that they never compete.
  * It is decoration, so screen readers skip it.
  */
-export function Sweety({ size = 36, mood = 'calm', className = '' }) {
+export function Sweety({ size = 36, mood = 'calm', gaze = AHEAD, isLively = true, className = '' }) {
   const svg = useRef(null);
+  const eyes = useRef({ ...AHEAD });
 
   useGSAP(
     () => {
-      const gaze = { ...REST };
-      const draw = () => placeEyes(svg.current, gaze);
-      draw();
-      if (prefersReducedMotion()) return undefined;
+      gsap.to(eyes.current, {
+        x: gaze.x,
+        y: gaze.y,
+        duration: prefersReducedMotion() ? 0 : 0.5,
+        overwrite: true,
+        onUpdate: () => placeEyes(svg.current, eyes.current),
+      });
+    },
+    { scope: svg, dependencies: [gaze.x, gaze.y] },
+  );
 
-      let idle;
-      const lookAt = (x, y, duration) =>
-        gsap.to(gaze, { x, y, duration, ease: 'power2.out', overwrite: true, onUpdate: draw });
-
-      const wander = () => {
-        const isHome = Math.random() < 0.35;
-        lookAt(
-          isHome ? REST.x : gsap.utils.random(-0.8, 0.8),
-          isHome ? REST.y : gsap.utils.random(-0.4, 0.5),
-          0.7,
-        );
-        idle = gsap.delayedCall(gsap.utils.random(1, 2.8), wander);
-      };
-      idle = gsap.delayedCall(0.8, wander);
-
-      function follow(event) {
-        const box = svg.current.getBoundingClientRect();
-        const reach = Math.max(box.width * 1.5, 160);
-        const clamp = gsap.utils.clamp(-1, 1);
-        lookAt(
-          clamp((event.clientX - (box.left + box.width / 2)) / reach),
-          clamp((box.top + box.height / 2 - event.clientY) / reach),
-          0.4,
-        );
-        idle.kill();
-        idle = gsap.delayedCall(IDLE_AFTER, wander);
-      }
-      window.addEventListener('pointermove', follow, { passive: true });
-
-      let blinking;
+  useGSAP(
+    () => {
+      if (!isLively || prefersReducedMotion()) return undefined;
+      let next;
       const blink = () => {
         gsap.to('.sweety-lids', {
           scaleY: 0.08,
@@ -65,17 +48,12 @@ export function Sweety({ size = 36, mood = 'calm', className = '' }) {
           yoyo: true,
           repeatDelay: 0.04,
         });
-        blinking = gsap.delayedCall(gsap.utils.random(2.2, 5.5), blink);
+        next = gsap.delayedCall(gsap.utils.random(2.5, 6), blink);
       };
-      blinking = gsap.delayedCall(gsap.utils.random(1.4, 3), blink);
-
-      return () => {
-        window.removeEventListener('pointermove', follow);
-        idle.kill();
-        blinking.kill();
-      };
+      next = gsap.delayedCall(gsap.utils.random(1.5, 3), blink);
+      return () => next.kill();
     },
-    { scope: svg },
+    { scope: svg, dependencies: [isLively] },
   );
 
   // Each mood comes with one small movement.
@@ -121,8 +99,12 @@ export function Sweety({ size = 36, mood = 'calm', className = '' }) {
           <ellipse cx="-22" cy="16" rx="6.5" ry="4" />
           <ellipse cx="22" cy="16" rx="6.5" ry="4" />
         </g>
-        {EYES.map(({ side }) => (
-          <g key={side} className={`sweety-eye sweety-eye-${side}`}>
+        {EYES.map((eye) => (
+          <g
+            key={eye.side}
+            className={`sweety-eye-${eye.side}`}
+            transform={eyeTransform(eye.turn, eyes.current)}
+          >
             <g className="sweety-lids">
               <rect className="sweety-open" x="-4.6" y="-9.5" width="9.2" height="19" rx="4.6" />
               <circle className="sweety-open sweety-glint" cx="1.6" cy="-4.6" r="1.7" />
@@ -136,18 +118,17 @@ export function Sweety({ size = 36, mood = 'calm', className = '' }) {
   );
 }
 
-/** Turns the ball to the gaze and puts both eyes where they would then be seen. */
-function placeEyes(svg, gaze) {
+/** Turns the ball to the gaze and finds where an eye on it would then be seen. */
+function eyeTransform(turn, gaze) {
+  const angle = turn + gaze.x * 0.5;
   const lift = gaze.y * 0.5;
+  const x = BALL * Math.sin(angle) * Math.cos(lift);
+  const y = 4 - BALL * Math.sin(lift);
+  return `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${Math.cos(angle).toFixed(3)} ${Math.cos(lift).toFixed(3)})`;
+}
+
+function placeEyes(svg, gaze) {
   EYES.forEach(({ side, turn }) => {
-    const angle = turn + gaze.x * 0.5;
-    const x = BALL * Math.sin(angle) * Math.cos(lift);
-    const y = 4 - BALL * Math.sin(lift);
-    svg
-      .querySelector(`.sweety-eye-${side}`)
-      .setAttribute(
-        'transform',
-        `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${Math.cos(angle).toFixed(3)} ${Math.cos(lift).toFixed(3)})`,
-      );
+    svg.querySelector(`.sweety-eye-${side}`).setAttribute('transform', eyeTransform(turn, gaze));
   });
 }
