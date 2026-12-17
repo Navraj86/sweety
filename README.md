@@ -16,7 +16,7 @@ Built with Node.js, Express, PostgreSQL, Redis and React.
 - The week at a glance in the log, averages by time of day in the reports, and a history with one row per day.
 - Doctor accounts. A patient shares their reports with a doctor by email and can stop at any time. The doctor can read the reports but not change anything.
 
-All bonus tasks are done: pagination, a month chart, Docker, tests for the reading form, reports cached in Redis, and the doctor role.
+Bonus tasks done: pagination, a month chart, Docker, tests for the reading form, reports cached in Redis, and the doctor role.
 
 ## Getting started
 
