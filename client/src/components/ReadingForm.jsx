@@ -1,28 +1,35 @@
-import { useState } from 'react';
-import { today } from '../lib/dates.js';
+import { useId, useState } from 'react';
+import { formatLong, today } from '../lib/dates.js';
 import { SLOTS } from '../lib/slots.js';
 import { validateReading } from '../lib/validateReading.js';
 import { ErrorText, Field } from './Field.jsx';
 
 /**
  * Adds a reading, or edits one when `initial.id` is set.
+ *
+ * The slot belongs to the parent, so the form and the day wheel always agree.
+ * A new reading goes to the day on screen. The date can be changed only while
+ * editing, to move a reading that was saved under the wrong day.
+ *
  * `onSave` receives { date, slot, value } and may throw an error with a `fields`
  * map ({ slot: 'message' }), which is shown next to the matching input.
- *
- * Give it a `key` that changes with `initial` so it starts again with fresh values.
+ * Give the form a new `key` to start again with fresh values.
  */
-export function ReadingForm({ initial, onSave, onCancel, hideDate = false, autoFocus = false }) {
+export function ReadingForm({ initial, slot, onSlotChange, onSave, onCancel, valueRef, autoFocus }) {
+  const radioName = useId();
   const [date, setDate] = useState(initial.date);
-  const [slot, setSlot] = useState(initial.slot);
   const [value, setValue] = useState(String(initial.value ?? ''));
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const isEditing = Boolean(initial.id);
 
+  const clearError = (field) => setErrors((current) => ({ ...current, [field]: undefined }));
+
   async function handleSubmit(event) {
     event.preventDefault();
     const problems = validateReading({ date, value }, today());
     setErrors(problems);
+    if (problems.value) event.currentTarget.querySelector('.value-input').focus();
     if (Object.keys(problems).length > 0) return;
 
     setSaving(true);
@@ -41,13 +48,17 @@ export function ReadingForm({ initial, onSave, onCancel, hideDate = false, autoF
       <Field
         label="Glucose value"
         // A text input on purpose: number inputs hide what was typed when it is invalid.
+        ref={valueRef}
         inputMode="numeric"
         autoComplete="off"
         className="value-input"
         suffix="mg/dl"
         autoFocus={autoFocus}
         value={value}
-        onChange={(event) => setValue(event.target.value)}
+        onChange={(event) => {
+          setValue(event.target.value);
+          clearError('value');
+        }}
         error={errors.value}
       />
 
@@ -58,10 +69,13 @@ export function ReadingForm({ initial, onSave, onCancel, hideDate = false, autoF
             <label key={id} className="slot-option">
               <input
                 type="radio"
-                name="slot"
+                name={radioName}
                 value={id}
                 checked={slot === id}
-                onChange={() => setSlot(id)}
+                onChange={() => {
+                  onSlotChange(id);
+                  clearError('slot');
+                }}
               />
               <span>
                 {label}
@@ -73,17 +87,21 @@ export function ReadingForm({ initial, onSave, onCancel, hideDate = false, autoF
         {errors.slot && <ErrorText>{errors.slot}</ErrorText>}
       </fieldset>
 
-      {!hideDate && (
+      {isEditing ? (
         <Field
           label="Date"
           type="date"
           value={date}
           max={today()}
-          onChange={(event) => setDate(event.target.value)}
+          onChange={(event) => {
+            setDate(event.target.value);
+            clearError('date');
+          }}
           error={errors.date}
         />
+      ) : (
+        errors.date && <ErrorText>{errors.date}</ErrorText>
       )}
-
       {errors.form && <ErrorText>{errors.form}</ErrorText>}
 
       <div className="form-actions">
@@ -96,6 +114,7 @@ export function ReadingForm({ initial, onSave, onCancel, hideDate = false, autoF
           </button>
         )}
       </div>
+      {!isEditing && <p className="form-note">For {formatLong(date)}</p>}
     </form>
   );
 }

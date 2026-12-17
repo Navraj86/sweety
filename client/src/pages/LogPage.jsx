@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { ChevronLeft, ChevronRight, CircleCheck } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { DayWheel } from '../components/DayWheel.jsx';
 import { DeleteButton } from '../components/DeleteButton.jsx';
@@ -10,46 +10,60 @@ import { Summary } from '../components/Summary.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { api } from '../lib/api.js';
 import { addDays, formatLong, today } from '../lib/dates.js';
-import { SLOTS, slotLabel } from '../lib/slots.js';
+import { firstEmptySlot, SLOTS, slotLabel } from '../lib/slots.js';
 import { summarise } from '../lib/summary.js';
 
-const firstEmptySlot = (readings) =>
-  SLOTS.find(({ id }) => !readings.some((reading) => reading.slot === id))?.id ?? SLOTS[0].id;
-
 export function LogPage() {
-  // The day and the picked slot live in the URL: /log?date=2026-10-15&slot=morning
+  // /log?date=2026-10-15&edit=morning opens that day with that reading in the form.
   const [params, setParams] = useSearchParams();
   const date = params.get('date') || today();
-  const pickedSlot = params.get('slot');
+  const isFuture = date > today();
 
   const loadDay = useCallback(() => api.report('daily', date), [date]);
   const { data, error, loading, reload } = useApi(loadDay);
 
-  const [notice, setNotice] = useState('');
+  const valueRef = useRef(null);
+  const [chosenSlot, setChosenSlot] = useState(null); // null: let the app suggest one
   const [formVersion, setFormVersion] = useState(0); // a new version starts a fresh form
+  const [notice, setNotice] = useState('');
   const [deleteError, setDeleteError] = useState('');
 
-  function show(nextDate, nextSlot) {
+  /** Moves to a day, with one of its readings in the form when `edit` names its slot. */
+  function show(nextDate, edit) {
+    setChosenSlot(null);
     setFormVersion((version) => version + 1);
     setNotice('');
     setDeleteError('');
-    setParams(nextSlot ? { date: nextDate, slot: nextSlot } : { date: nextDate });
+    setParams(edit ? { date: nextDate, edit } : { date: nextDate });
   }
 
   if (error) return <LoadError error={error} onRetry={reload} />;
   if (!data) return <p className="loading">Loading your readings…</p>;
 
   // While another day loads, `data` still holds the previous one. Do not mix them up.
-  const readings = data.report.to === date ? data.report.readings : [];
-  const editing = readings.find((reading) => reading.slot === pickedSlot);
-  const initial = editing ?? { date, slot: pickedSlot ?? firstEmptySlot(readings) };
+  const isCurrent = data.report.to === date;
+  const readings = isCurrent ? data.report.readings : [];
+  const editing = readings.find((reading) => reading.slot === params.get('edit'));
+  const slot = chosenSlot ?? editing?.slot ?? firstEmptySlot(readings);
+  const isFull = readings.length === SLOTS.length;
+
+  function pickSegment(picked) {
+    const isFilled = readings.some((reading) => reading.slot === picked);
+    if (isFilled) {
+      show(date, picked);
+      return;
+    }
+    if (editing) show(date);
+    setChosenSlot(picked);
+    valueRef.current?.focus();
+  }
 
   async function save(reading) {
     setNotice('');
     if (editing) await api.updateReading(editing.id, reading);
     else await api.addReading(reading);
     show(reading.date);
-    setNotice(`${slotLabel(reading.slot)} saved: ${reading.value} mg/dl.`);
+    setNotice(`${slotLabel(reading.slot)} saved: ${reading.value} mg/dl`);
     reload();
   }
 
@@ -57,7 +71,7 @@ export function LogPage() {
     try {
       await api.deleteReading(editing.id);
       show(date);
-      setNotice(`${slotLabel(editing.slot)} reading deleted.`);
+      setNotice(`${slotLabel(editing.slot)} reading deleted`);
       reload();
     } catch (problem) {
       setDeleteError(problem.message);
@@ -72,6 +86,11 @@ export function LogPage() {
           {formatLong(date)}
         </h1>
         <div className="day-nav">
+          {date !== today() && (
+            <button type="button" className="button button-quiet" onClick={() => show(today())}>
+              Today
+            </button>
+          )}
           <button
             type="button"
             className="button button-icon"
@@ -102,13 +121,13 @@ export function LogPage() {
       <div className="log" aria-busy={loading}>
         <DayWheel
           readings={readings}
-          activeSlot={initial.slot}
-          onPick={(slot) => show(date, slot)}
+          activeSlot={isFull && !editing ? null : (editing?.slot ?? slot)}
+          onPick={pickSegment}
         />
 
         <section className="log-form" aria-label={editing ? 'Edit reading' : 'Add a reading'}>
           <div className="log-form-header">
-            <h2>{editing ? 'Edit reading' : 'Add a reading'}</h2>
+            <h2>{editing ? 'Edit reading' : isFull ? 'All four are in' : 'Add a reading'}</h2>
             {editing && (
               <DeleteButton
                 key={editing.id}
@@ -118,15 +137,30 @@ export function LogPage() {
             )}
           </div>
           {deleteError && <ErrorText>{deleteError}</ErrorText>}
-          <ReadingForm
-            key={`${formVersion} ${date} ${initial.slot} ${editing?.id}`}
-            initial={initial}
-            onSave={save}
-            onCancel={editing && (() => show(date))}
-            autoFocus={Boolean(pickedSlot)}
-          />
+          {isFuture && <ErrorText>Date cannot be in the future.</ErrorText>}
+
+          {isFull && !editing && (
+            <p>You can add only 4 readings per day. Pick one to change or delete it.</p>
+          )}
+          {!isFuture && (editing || !isFull) && (
+            <ReadingForm
+              key={`${formVersion} ${editing?.id}`}
+              initial={editing ?? { date }}
+              slot={slot}
+              onSlotChange={setChosenSlot}
+              onSave={save}
+              onCancel={editing && (() => show(date))}
+              valueRef={valueRef}
+              autoFocus={Boolean(editing)}
+            />
+          )}
+
           <p className="notice" role="status">
-            {notice}
+            {notice && (
+              <>
+                <CircleCheck size={20} aria-hidden="true" /> {notice}
+              </>
+            )}
           </p>
         </section>
       </div>

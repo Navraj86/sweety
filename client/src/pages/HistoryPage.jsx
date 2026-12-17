@@ -82,7 +82,7 @@ export function HistoryPage() {
                 <td className="row-actions">
                   <Link
                     className="button button-quiet"
-                    to={`/log?date=${date}&slot=${slot}`}
+                    to={`/log?date=${date}&edit=${slot}`}
                     aria-label={`Edit ${label}`}
                   >
                     <Pencil size={18} aria-hidden="true" /> Edit

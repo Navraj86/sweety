@@ -1,11 +1,18 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { addDays, today } from '../lib/dates.js';
 import { ReadingForm } from './ReadingForm.jsx';
 
+/** Holds the slot, as the log page does. */
+function Harness({ onSave, initial }) {
+  const [slot, setSlot] = useState(initial.slot);
+  return <ReadingForm initial={initial} slot={slot} onSlotChange={setSlot} onSave={onSave} />;
+}
+
 function renderForm({ onSave = vi.fn(), ...initial } = {}) {
-  render(<ReadingForm initial={{ date: today(), slot: 'morning', ...initial }} onSave={onSave} />);
+  render(<Harness initial={{ date: today(), slot: 'morning', ...initial }} onSave={onSave} />);
   return { onSave, user: userEvent.setup() };
 }
 
@@ -37,7 +44,17 @@ describe('ReadingForm', () => {
 
     expect(valueInput()).toHaveAccessibleDescription(message);
     expect(valueInput()).toBeInvalid();
+    expect(valueInput()).toHaveFocus();
     expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('clears the error as soon as the value is corrected', async () => {
+    const { user } = renderForm();
+
+    await submit(user);
+    await user.type(valueInput(), '1');
+
+    expect(valueInput()).toBeValid();
   });
 
   it('rejects a date in the future', async () => {
@@ -62,11 +79,12 @@ describe('ReadingForm', () => {
     expect(screen.getByRole('button', { name: 'Add reading' })).toBeEnabled();
   });
 
-  it('starts with the current values when editing', () => {
+  it('starts with the current values when editing, and lets the date change', () => {
     renderForm({ id: 7, slot: 'after_dinner', value: 133 });
 
     expect(valueInput()).toHaveValue('133');
     expect(screen.getByLabelText('After dinner')).toBeChecked();
+    expect(screen.getByLabelText('Date')).toHaveValue(today());
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeVisible();
   });
 });

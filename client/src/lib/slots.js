@@ -10,3 +10,9 @@ export function slotLabel(id) {
   const slot = SLOTS.find((item) => item.id === id);
   return slot.hint ? `${slot.label} (${slot.hint})` : slot.label;
 }
+
+/** The slot to suggest next. Falls back to the first one when the day is full. */
+export function firstEmptySlot(readings) {
+  const empty = SLOTS.find(({ id }) => !readings.some((reading) => reading.slot === id));
+  return (empty ?? SLOTS[0]).id;
+}

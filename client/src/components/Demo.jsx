@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { ApiError } from '../lib/api.js';
+import { useRef, useState } from 'react';
 import { formatLong, today } from '../lib/dates.js';
+import { ApiError } from '../lib/api.js';
 import { sampleDay } from '../lib/sampleData.js';
-import { SLOTS, slotLabel } from '../lib/slots.js';
+import { firstEmptySlot, slotLabel } from '../lib/slots.js';
 import { summarise } from '../lib/summary.js';
 import { DayWheel } from './DayWheel.jsx';
 import { ReadingForm } from './ReadingForm.jsx';
@@ -10,27 +10,35 @@ import { ReadingForm } from './ReadingForm.jsx';
 /** The real log, working on sample readings that only live in this component. */
 export function Demo() {
   const [readings, setReadings] = useState(sampleDay);
-  const [pickedSlot, setPickedSlot] = useState('after_lunch');
+  const [editing, setEditing] = useState(null);
+  const [chosenSlot, setChosenSlot] = useState(null);
   const [formVersion, setFormVersion] = useState(0); // a new version starts a fresh form
+  const valueRef = useRef(null);
 
-  const editing = readings.find((reading) => reading.slot === pickedSlot);
+  const slot = chosenSlot ?? editing?.slot ?? firstEmptySlot(readings);
   const summary = summarise(readings);
 
-  function pick(slot) {
-    setPickedSlot(slot);
+  function startForm(reading = null) {
+    setEditing(reading);
+    setChosenSlot(null);
     setFormVersion((version) => version + 1);
   }
 
-  async function save({ date, slot, value }) {
-    const taken = readings.some((item) => item.slot === slot && item.id !== editing?.id);
-    if (taken) {
-      const message = `You already have a reading for ${slotLabel(slot).toLowerCase()}.`;
+  function pickSegment(picked) {
+    const reading = readings.find((item) => item.slot === picked);
+    if (reading || editing) startForm(reading);
+    if (!reading) setChosenSlot(picked);
+    valueRef.current?.focus({ preventScroll: true });
+  }
+
+  async function save(reading) {
+    const others = readings.filter((item) => item !== editing);
+    if (others.some((item) => item.slot === reading.slot)) {
+      const message = `You already have a reading for ${slotLabel(reading.slot).toLowerCase()}.`;
       throw new ApiError(409, message, { slot: message });
     }
-    const others = readings.filter((item) => item !== editing);
-    const next = [...others, { id: Date.now(), date, slot, value }];
-    setReadings(next);
-    pick(SLOTS.find(({ id }) => !next.some((item) => item.slot === id))?.id ?? slot);
+    setReadings([...others, { ...reading, id: editing?.id ?? Date.now() }]);
+    startForm();
   }
 
   return (
@@ -40,18 +48,24 @@ export function Demo() {
         <p>Sample readings. Try adding one.</p>
       </div>
       <div className="demo-body">
-        <DayWheel readings={readings} activeSlot={pickedSlot} onPick={pick} />
+        <DayWheel
+          readings={readings}
+          activeSlot={editing?.slot ?? slot}
+          onPick={pickSegment}
+        />
         <div className="demo-side">
           <ReadingForm
             key={formVersion}
-            initial={editing ?? { date: today(), slot: pickedSlot }}
+            initial={editing ?? { date: today() }}
+            slot={slot}
+            onSlotChange={setChosenSlot}
             onSave={save}
-            hideDate
+            onCancel={editing ? () => startForm() : undefined}
+            valueRef={valueRef}
           />
           <p className="demo-summary" role="status">
             Average <strong>{summary.average.toFixed(1)}</strong>, highest{' '}
-            <strong>{summary.highest}</strong>, lowest <strong>{summary.lowest}</strong> from{' '}
-            {summary.count} readings.
+            <strong>{summary.highest}</strong>, lowest <strong>{summary.lowest}</strong>
           </p>
         </div>
       </div>
