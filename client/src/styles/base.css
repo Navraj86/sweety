@@ -20,7 +20,12 @@ body {
   caret-color: var(--grove);
 }
 
+/* Selected text: green on light surfaces, yellow on green ones. */
 ::selection {
+  background: var(--grove);
+  color: #fff;
+}
+:is(.hero-nav, .hero-copy, .topbar, .auth-header) ::selection {
   background: var(--rind);
   color: var(--ink);
 }
@@ -67,6 +72,12 @@ button,
 input {
   font: inherit;
   color: inherit;
+}
+
+button,
+.button,
+legend {
+  user-select: none;
 }
 
 button {
