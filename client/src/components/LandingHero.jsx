@@ -4,8 +4,11 @@ import limes from '../assets/lime.webp';
 import orangeHalf from '../assets/orange-half.webp';
 import yellows from '../assets/yellow-pair.webp';
 import { gsap, prefersReducedMotion, riseByLine, useGSAP } from '../lib/motion.js';
+import { Glass } from './Glass.jsx';
+import { WaveEdge } from './Liquid.jsx';
 import { Demo } from './Demo.jsx';
 import { Logo } from './Logo.jsx';
+import { Sweety } from './Sweety.jsx';
 
 let introHasPlayed = false; // once per visit, not on every return to this page
 
@@ -20,32 +23,20 @@ export function LandingHero({ user }) {
       const followPointer = contextSafe(() => addPointerParallax(hero.current));
       if (introHasPlayed || window.scrollY > 0) return followPointer();
 
-      // Hold the content back until the photo can fill the first frame.
       let stopFollowing;
-      let isUnmounted = false;
-      gsap.set('.hero-copy, .hero-stage', { autoAlpha: 0 });
-      const play = contextSafe(() => {
-        if (isUnmounted) return;
-        playIntro(hero.current).eventCallback('onComplete', () => {
-          introHasPlayed = true;
-          stopFollowing = followPointer();
-        });
+      greet(hero.current).eventCallback('onComplete', () => {
+        introHasPlayed = true;
+        stopFollowing = followPointer();
       });
-      const isReady = hero.current.querySelector('.fruit-half img').decode();
-      const tooSlow = new Promise((resolve) => setTimeout(resolve, 1500));
-      Promise.race([isReady, tooSlow]).then(play, play);
-
-      return () => {
-        isUnmounted = true;
-        stopFollowing?.();
-      };
+      return () => stopFollowing?.();
     },
     { scope: hero },
   );
 
   return (
     <div className="hero" ref={hero}>
-      <header className="hero-nav">
+      <header className="hero-nav glass glass-green">
+        <Glass />
         <Logo />
         <nav aria-label="Account">
           <Link className="button button-on-green" to={user ? '/log' : '/login'}>
@@ -76,41 +67,64 @@ export function LandingHero({ user }) {
           <Demo />
         </div>
         <div className="fruit fruit-half">
-          <img src={orangeHalf} alt="" width="2049" height="2121" fetchPriority="high" />
+          <img src={orangeHalf} alt="" width="683" height="707" />
         </div>
         <div className="fruit fruit-lime">
           <img src={limes} alt="" width="973" height="545" />
         </div>
       </div>
+      <WaveEdge />
+      <div className="greeter" aria-hidden="true">
+        <span className="greeter-ripple" />
+        <Sweety size={190} />
+      </div>
     </div>
   );
 }
 
-/** Opens inside the orange, then pulls back until it is one fruit beside the log. */
-function playIntro(hero) {
-  const photo = hero.querySelector('.fruit-half img');
-  const box = photo.getBoundingClientRect();
-  const closeUp = (Math.hypot(window.innerWidth, window.innerHeight) / box.width) * 1.3;
+/**
+ * Sweety drops in, has a look around and hops up to become the logo.
+ * The page arrives while that happens, so nobody has to wait for it.
+ */
+function greet(hero) {
+  const logo = hero.querySelector('.hero-nav .sweety');
+  const greeter = hero.querySelector('.greeter .sweety');
+  const from = greeter.getBoundingClientRect();
+  const to = logo.getBoundingClientRect();
+  const feet = { transformOrigin: '50% 100%' };
 
-  gsap.set('.hero-copy, .hero-stage', { autoAlpha: 1 });
-  riseByLine(hero.querySelector('h1'), { delay: 0.85 });
+  gsap.set(logo, { autoAlpha: 0 });
+  gsap.set('.greeter', { autoAlpha: 1 });
+  riseByLine(hero.querySelector('h1'), { delay: 1.25 });
 
   return gsap
     .timeline()
-    .fromTo(
-      photo,
+    .from(greeter, { y: -from.bottom - 40, duration: 0.5, ease: 'power2.in' })
+    .to(greeter, { scaleY: 0.72, scaleX: 1.22, duration: 0.1, ...feet })
+    .fromTo('.greeter-ripple', { scale: 0.3, opacity: 0.7 }, { scale: 3.4, opacity: 0, duration: 1.1 }, '<')
+    .to(greeter, { scaleY: 1, scaleX: 1, duration: 0.45, ease: 'elastic.out(1, 0.5)' }, 0.6)
+    .to(greeter, { scaleY: 0.8, scaleX: 1.14, duration: 0.14 }, 1.05)
+    .to(
+      greeter,
       {
-        x: window.innerWidth / 2 - (box.left + box.width / 2),
-        y: window.innerHeight / 2 - (box.top + box.height / 2),
-        scale: closeUp,
-        rotation: -120,
+        x: to.left + to.width / 2 - (from.left + from.width / 2),
+        scaleX: to.width / from.width,
+        scaleY: to.height / from.height,
+        rotation: -360,
+        duration: 0.75,
+        ease: 'power2.inOut',
       },
-      { x: 0, y: 0, scale: 1, rotation: 0, duration: 1.9, ease: 'expo.inOut' },
+      1.19,
     )
-    .from('.hero-aside > *', { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.1 }, 1.15)
-    .from('.demo', { y: 160, autoAlpha: 0, duration: 1.1 }, 0.95)
-    .from('.fruit-yellow img', { y: 160, rotation: -12, duration: 1.3 }, 1.05)
-    .from('.fruit-lime img', { xPercent: 55, rotation: 24, duration: 1.3 }, 0.95);
+    .to(greeter, { y: to.bottom - from.bottom, duration: 0.75, ease: 'back.in(1.1)' }, '<')
+    .set('.greeter', { autoAlpha: 0 })
+    .set(logo, { autoAlpha: 1 })
+    .fromTo(logo, { scaleY: 0.7, scaleX: 1.2, ...feet }, { scaleY: 1, scaleX: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)' })
+    .from('.hero-aside > *', { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.1 }, 1.4)
+    .from('.demo', { y: 180, autoAlpha: 0, duration: 1.1 }, 1.5)
+    .from('.fruit-half img', { xPercent: -80, rotation: -170, duration: 1.5 }, 1.35)
+    .from('.fruit-lime img', { xPercent: 70, rotation: 30, duration: 1.5 }, 1.35)
+    .from('.fruit-yellow img', { y: 180, rotation: -12, duration: 1.2 }, 1.5);
 }
 
 /** Scrolling dollies towards the log. The nearer a fruit is, the faster it passes. */
@@ -127,6 +141,13 @@ function moveCameraOnScroll(hero) {
       scrollTrigger: { trigger: stage, start: 'top 80%', end: 'top 25%', scrub: 0.6 },
     },
   );
+
+  // The headline sinks away more slowly than the page, as if it were further back.
+  gsap.to('.hero-copy', {
+    y: 130,
+    ease: 'none',
+    scrollTrigger: { trigger: hero, start: 'top top', end: '+=700', scrub: true },
+  });
 
   const layers = [
     ['.fruit-half', { y: -120, rotation: 60 }],

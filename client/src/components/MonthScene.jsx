@@ -4,6 +4,7 @@ import { gsap, prefersReducedMotion, riseByLine, ScrollTrigger, useGSAP } from '
 import { samplePreviousMonth, sampleReport } from '../lib/sampleData.js';
 import { SLOTS } from '../lib/slots.js';
 import { summarise, toDailyRows } from '../lib/summary.js';
+import { Pools } from './Liquid.jsx';
 import { CitrusWheel } from './CitrusWheel.jsx';
 
 // The scene is one large drawing: this month, with the previous one to its left.
@@ -84,6 +85,7 @@ export function MonthScene() {
   const { caption, summary } = steps[active];
   return (
     <section className="scene" ref={section}>
+      <Pools />
       <div className="scene-intro">
         <h2>See the month, not just the moment</h2>
         <p>Pick a date and Sweety works out your highest, lowest and average reading for it.</p>
