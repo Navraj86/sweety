@@ -44,16 +44,17 @@ describe('login', () => {
     await signUp();
     const client = request.agent(app);
 
-    await client.get('/api/auth/me').expect(401);
+    const currentUser = async () => (await client.get('/api/auth/me').expect(200)).body.user;
+
+    expect(await currentUser()).toBeNull();
     await client
       .post('/api/auth/login')
       .send({ email: 'asha@example.com', password: 'correct-horse' })
       .expect(200);
-    const me = await client.get('/api/auth/me').expect(200);
-    expect(me.body.user.email).toBe('asha@example.com');
+    expect((await currentUser()).email).toBe('asha@example.com');
 
     await client.post('/api/auth/logout').expect(204);
-    await client.get('/api/auth/me').expect(401);
+    expect(await currentUser()).toBeNull();
   });
 
   it('gives the same answer for a wrong password and an unknown email', async () => {

@@ -26,13 +26,18 @@ export function endSession(res) {
   res.clearCookie(COOKIE_NAME, cookieOptions);
 }
 
+/** The id of the logged-in user, or null without a valid session. */
+export function readSession(req) {
+  try {
+    return Number(jwt.verify(req.cookies[COOKIE_NAME] ?? '', config.jwtSecret).sub);
+  } catch {
+    return null;
+  }
+}
+
 /** Rejects the request unless it carries a valid session. Sets req.userId. */
 export function requireAuth(req, res, next) {
-  try {
-    const { sub } = jwt.verify(req.cookies[COOKIE_NAME] ?? '', config.jwtSecret);
-    req.userId = Number(sub);
-  } catch {
-    throw new HttpError(401, 'Please log in to continue.');
-  }
+  req.userId = readSession(req);
+  if (!req.userId) throw new HttpError(401, 'Please log in to continue.');
   next();
 }

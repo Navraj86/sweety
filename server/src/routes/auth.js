@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { config } from '../config.js';
 import { fieldError, HttpError } from '../errors.js';
-import { endSession, requireAuth, startSession } from '../middleware/requireAuth.js';
+import { endSession, readSession, startSession } from '../middleware/requireAuth.js';
 import { checkCredentials, createUser, findUser } from '../services/users.js';
 import { validateRegistration } from '../validation.js';
 
@@ -56,8 +56,8 @@ authRouter.post('/logout', (req, res) => {
   res.status(204).end();
 });
 
-authRouter.get('/me', requireAuth, async (req, res) => {
-  const user = await findUser(req.userId);
-  if (!user) throw new HttpError(401, 'Please log in to continue.');
-  res.json({ user });
+/** Who is logged in. Being logged out is a normal answer here, not an error. */
+authRouter.get('/me', async (req, res) => {
+  const userId = readSession(req);
+  res.json({ user: userId ? await findUser(userId) : null });
 });
