@@ -10,6 +10,11 @@ html {
   scrollbar-color: var(--control-line) transparent;
 }
 
+/* Keeps the app from shifting sideways between a short page and a long one. */
+html:has(.topbar) {
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--ground);
   color: var(--ink);

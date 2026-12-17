@@ -41,7 +41,7 @@ export const api = {
   login: (details) => request('POST', '/auth/login', details),
   logout: () => request('POST', '/auth/logout'),
 
-  listReadings: (page) => request('GET', `/readings?page=${page}&limit=20`),
+  listReadings: (page, limit) => request('GET', `/readings?page=${page}&limit=${limit}`),
   addReading: (reading) => request('POST', '/readings', reading),
   updateReading: (id, reading) => request('PUT', `/readings/${id}`, reading),
   deleteReading: (id) => request('DELETE', `/readings/${id}`),

@@ -1,11 +1,16 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, setSessionExpiredHandler } from '../lib/api.js';
+import { clearAnswers } from './useApi.js';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   // undefined: still checking. null: logged out.
-  const [user, setUser] = useState(undefined);
+  const [user, setUserState] = useState(undefined);
+  const setUser = useCallback((next) => {
+    clearAnswers(); // one user must never see what was loaded for another
+    setUserState(next);
+  }, []);
 
   useEffect(() => {
     setSessionExpiredHandler(() => setUser(null));
@@ -13,7 +18,7 @@ export function AuthProvider({ children }) {
       .currentUser()
       .then((data) => setUser(data.user))
       .catch(() => setUser(null));
-  }, []);
+  }, [setUser]);
 
   const auth = useMemo(
     () => ({
@@ -25,7 +30,7 @@ export function AuthProvider({ children }) {
         setUser(null);
       },
     }),
-    [user],
+    [user, setUser],
   );
 
   return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
