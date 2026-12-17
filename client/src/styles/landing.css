@@ -95,19 +95,19 @@
 .fruit img {
   width: 100%;
 }
-.fruit-lemon {
-  left: -6rem;
-  bottom: -8rem;
-  width: clamp(15rem, 28vw, 24rem);
+.fruit-yellow {
+  left: 33%;
+  bottom: -5rem;
+  width: 21rem;
 }
-.fruit-slice {
-  top: 2rem;
-  right: -17.5rem;
-  width: 24rem;
+.fruit-half {
+  left: -9rem;
+  bottom: -7rem;
+  width: clamp(15rem, 30vw, 25rem);
 }
 .fruit-lime {
   right: -8rem;
-  bottom: -8rem;
+  bottom: -5.5rem;
   width: clamp(19rem, 42vw, 36rem);
 }
 
@@ -271,14 +271,12 @@
   .demo-bar {
     padding: var(--space-4) var(--space-5);
   }
-  .fruit-lemon {
-    left: -5rem;
-    bottom: -6.5rem;
+  .fruit-yellow {
+    display: none;
   }
-  .fruit-slice {
-    top: -11rem;
-    right: -8rem;
-    width: 14rem;
+  .fruit-half {
+    left: -5rem;
+    bottom: -7rem;
   }
   .fruit-lime {
     right: -6rem;

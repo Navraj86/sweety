@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { Link } from 'react-router';
-import lemon from '../assets/lemon-slice.webp';
 import limes from '../assets/lime.webp';
-import slice from '../assets/orange-slice.webp';
+import orangeHalf from '../assets/orange-half.webp';
+import yellows from '../assets/yellow-pair.webp';
 import { gsap, prefersReducedMotion, riseByLine, useGSAP } from '../lib/motion.js';
 import { Demo } from './Demo.jsx';
 import { Logo } from './Logo.jsx';
@@ -31,7 +31,7 @@ export function LandingHero({ user }) {
           stopFollowing = followPointer();
         });
       });
-      const isReady = hero.current.querySelector('.fruit-slice img').decode();
+      const isReady = hero.current.querySelector('.fruit-half img').decode();
       const tooSlow = new Promise((resolve) => setTimeout(resolve, 1500));
       Promise.race([isReady, tooSlow]).then(play, play);
 
@@ -69,17 +69,17 @@ export function LandingHero({ user }) {
 
       {/* The wrappers move with the scroll camera, what is inside them with the intro. */}
       <div className="hero-stage">
+        <div className="fruit fruit-yellow">
+          <img src={yellows} alt="" width="683" height="548" />
+        </div>
         <div className="demo-camera">
           <Demo />
         </div>
-        <div className="fruit fruit-lemon">
-          <img src={lemon} alt="" width="1100" height="994" />
-        </div>
-        <div className="fruit fruit-slice">
-          <img src={slice} alt="" width="1671" height="1800" fetchPriority="high" />
+        <div className="fruit fruit-half">
+          <img src={orangeHalf} alt="" width="2049" height="2121" fetchPriority="high" />
         </div>
         <div className="fruit fruit-lime">
-          <img src={limes} alt="" width="1946" height="1090" />
+          <img src={limes} alt="" width="973" height="545" />
         </div>
       </div>
     </div>
@@ -88,7 +88,7 @@ export function LandingHero({ user }) {
 
 /** Opens inside the orange, then pulls back until it is one fruit beside the log. */
 function playIntro(hero) {
-  const photo = hero.querySelector('.fruit-slice img');
+  const photo = hero.querySelector('.fruit-half img');
   const box = photo.getBoundingClientRect();
   const closeUp = (Math.hypot(window.innerWidth, window.innerHeight) / box.width) * 1.3;
 
@@ -109,7 +109,7 @@ function playIntro(hero) {
     )
     .from('.hero-aside > *', { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.1 }, 1.15)
     .from('.demo', { y: 160, autoAlpha: 0, duration: 1.1 }, 0.95)
-    .from('.fruit-lemon img', { y: 260, rotation: -80, duration: 1.3 }, 1.05)
+    .from('.fruit-yellow img', { y: 160, rotation: -12, duration: 1.3 }, 1.05)
     .from('.fruit-lime img', { xPercent: 55, rotation: 24, duration: 1.3 }, 0.95);
 }
 
@@ -129,9 +129,9 @@ function moveCameraOnScroll(hero) {
   );
 
   const layers = [
-    ['.fruit-slice', { y: -240, rotation: 80 }],
+    ['.fruit-half', { y: -120, rotation: 60 }],
     ['.fruit-lime', { y: -110, rotation: -7 }],
-    ['.fruit-lemon', { y: -60, rotation: 45 }],
+    ['.fruit-yellow', { y: 60, rotation: 6 }],
   ];
   layers.forEach(([layer, travel]) => {
     gsap.to(layer, {
@@ -147,9 +147,9 @@ function addPointerParallax(hero) {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
 
   const layers = [
-    ['.fruit-slice img', 26],
+    ['.fruit-half img', 26],
     ['.fruit-lime img', 18],
-    ['.fruit-lemon img', 12],
+    ['.fruit-yellow img', -12],
   ].map(([layer, depth]) => ({
     depth,
     x: gsap.quickTo(layer, 'x', { duration: 0.9 }),
