@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
-import '@fontsource-variable/atkinson-hyperlegible-next';
-import '@fontsource-variable/gabarito';
+import '@fontsource-variable/fredoka';
+import '@fontsource-variable/lexend';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';

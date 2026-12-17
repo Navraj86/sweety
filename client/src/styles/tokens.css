@@ -5,8 +5,9 @@
  * the brand. Orange is the flesh and only ever means "a recorded reading".
  * Yellow is for the one main action on green.
  *
- * Text is set in Atkinson Hyperlegible, drawn for people with low vision, because
- * diabetes often affects eyesight. Body text is 18px for the same reason.
+ * Headings and readings are set in Fredoka, round like the fruit and the logo. Text
+ * is set in Lexend, which was designed to be easy to read. Diabetes often affects
+ * eyesight, so text is kept large.
  */
 :root {
   /* Brand */
@@ -14,14 +15,27 @@
   --grove-deep: #07452b;
   --rind: #ffc629;
   --rind-hover: #ffd55c;
+  --rind-deep: #ffae1f;
 
   /* Readings */
   --flesh: #ffa33a;
-  --flesh-hover: #ffb35c;
+  --juice-light: #ffc76b;
+  --juice-deep: #fb8a1e;
   --pith: #fff8e1;
   --pith-deep: #fdecbd;
   --average: #c2410c; /* chart line */
   --reading: #f3ad7c; /* chart dots */
+
+  /* Gradients: light falls from the top left */
+  --grove-light: #17784a;
+  --fill-grove: linear-gradient(160deg, var(--grove-light), var(--grove) 55%, var(--grove-deep));
+  --fill-rind: linear-gradient(160deg, #ffe08a, var(--rind) 45%, var(--rind-deep));
+  --fill-juice: linear-gradient(160deg, var(--juice-light), var(--flesh) 55%, var(--juice-deep));
+  --pool-grove:
+    radial-gradient(48rem 36rem at 88% 0%, #1a8250, transparent 70%),
+    radial-gradient(52rem 44rem at -5% 70%, #1f8a3f, transparent 70%),
+    linear-gradient(170deg, var(--grove), var(--grove-deep));
+  --gloss: inset 0 1.5px 1px rgb(255 255 255 / 0.45), inset 0 -2px 3px rgb(3 40 24 / 0.18);
 
   /* Neutrals, all leaning green */
   --ink: #10241a;
@@ -36,11 +50,11 @@
   --danger-hover: #8f1d17;
 
   /* Type */
-  --font-display: 'Gabarito Variable', 'Trebuchet MS', sans-serif;
-  --font-text: 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif;
+  --font-display: 'Fredoka Variable', 'Trebuchet MS', sans-serif;
+  --font-text: 'Lexend Variable', Verdana, sans-serif;
   --text-small: 0.9375rem;
-  --text-body: 1.125rem;
-  --text-large: 1.3125rem;
+  --text-body: 1.0625rem;
+  --text-large: 1.25rem;
   --title-small: 1.5rem;
   --title: clamp(1.875rem, 1.4rem + 2vw, 2.625rem);
   --title-large: clamp(2.25rem, 1.5rem + 2.6vw, 3.25rem);
