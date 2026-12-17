@@ -2,8 +2,8 @@ import { Plus } from 'lucide-react';
 import { SLOTS, slotLabel } from '../lib/slots.js';
 
 /**
- * The day as a citrus cut in four, clockwise from the top left: morning, after
- * breakfast, after lunch, after dinner. Recorded segments are filled in.
+ * The day as a citrus cut in four. The slots read left to right, then down, in the
+ * same places as in the reading form. Recorded segments are filled in.
  */
 export function DayWheel({ readings, activeSlot, onPick }) {
   return (
