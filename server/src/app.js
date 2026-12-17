@@ -5,8 +5,10 @@ import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
-import { requireAuth } from './middleware/requireAuth.js';
+import { requireRole } from './middleware/requireAuth.js';
 import { authRouter } from './routes/auth.js';
+import { doctorsRouter } from './routes/doctors.js';
+import { patientsRouter } from './routes/patients.js';
 import { readingsRouter } from './routes/readings.js';
 import { reportsRouter } from './routes/reports.js';
 
@@ -19,8 +21,10 @@ app.use(cookieParser());
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRouter);
-app.use('/api/readings', requireAuth, readingsRouter);
-app.use('/api/reports', requireAuth, reportsRouter);
+app.use('/api/readings', requireRole('patient'), readingsRouter);
+app.use('/api/reports', requireRole('patient'), reportsRouter);
+app.use('/api/doctors', requireRole('patient'), doctorsRouter);
+app.use('/api/patients', requireRole('doctor'), patientsRouter);
 
 app.use('/api', notFound);
 

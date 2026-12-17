@@ -23,7 +23,7 @@ export default async function setup() {
 
   const db = new pg.Client({ connectionString: testUrl.href });
   await db.connect();
-  await db.query('DROP TABLE IF EXISTS readings, users');
+  await db.query('DROP TABLE IF EXISTS patient_doctors, readings, users');
   await db.query(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8'));
   await db.end();
 }

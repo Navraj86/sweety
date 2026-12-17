@@ -13,7 +13,7 @@ describe('registration', () => {
       .send({ name: ' Asha ', email: 'Asha@Example.com', password: 'correct-horse' })
       .expect(201);
 
-    expect(res.body.user).toEqual({ id: 1, name: 'Asha', email: 'asha@example.com' });
+    expect(res.body.user).toEqual({ id: 1, name: 'Asha', email: 'asha@example.com', role: 'patient' });
 
     const { rows } = await query('SELECT password_hash FROM users');
     expect(rows[0].password_hash).toMatch(/^\$2b\$/);
@@ -22,10 +22,10 @@ describe('registration', () => {
   it('reports every invalid field at once', async () => {
     const res = await request(app)
       .post('/api/auth/register')
-      .send({ name: '', email: 'nope', password: 'short' })
+      .send({ name: '', email: 'nope', password: 'short', role: 'admin' })
       .expect(400);
 
-    expect(Object.keys(res.body.error.fields)).toEqual(['name', 'email', 'password']);
+    expect(Object.keys(res.body.error.fields)).toEqual(['name', 'email', 'password', 'role']);
   });
 
   it('rejects an email that is already registered, whatever its case', async () => {

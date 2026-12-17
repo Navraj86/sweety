@@ -24,6 +24,7 @@ function readCredentials(body = {}) {
     name: text(body.name).trim(),
     email: text(body.email).trim().toLowerCase(),
     password: text(body.password),
+    role: body.role ?? 'patient',
   };
 }
 

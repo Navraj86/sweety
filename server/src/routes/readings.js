@@ -8,23 +8,16 @@ import {
   updateReading,
 } from '../services/readings.js';
 import { validateReading } from '../validation.js';
+import { readId } from './params.js';
 
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 100;
-const MAX_INTEGER = 2 ** 31 - 1; // the largest id PostgreSQL's INTEGER can hold
+const GONE = 'This reading no longer exists.';
 
 /** Reads a whole number from the query string, falling back when it is missing or odd. */
 function positiveInt(value, fallback, max) {
   const number = Number(value);
   return Number.isInteger(number) && number > 0 ? Math.min(number, max) : fallback;
-}
-
-function readId(req) {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id < 1 || id > MAX_INTEGER) {
-    throw new HttpError(404, 'This reading no longer exists.');
-  }
-  return id;
 }
 
 function readReading(req) {
@@ -34,7 +27,7 @@ function readReading(req) {
   return { date, slot, value };
 }
 
-// Mounted behind requireAuth, so req.userId is always set.
+// Mounted behind requireRole, so req.userId is always set.
 export const readingsRouter = Router();
 
 readingsRouter.get('/', async (req, res) => {
@@ -50,11 +43,11 @@ readingsRouter.post('/', async (req, res) => {
 });
 
 readingsRouter.put('/:id', async (req, res) => {
-  const reading = await updateReading(req.userId, readId(req), readReading(req));
+  const reading = await updateReading(req.userId, readId(req, GONE), readReading(req));
   res.json({ reading });
 });
 
 readingsRouter.delete('/:id', async (req, res) => {
-  await deleteReading(req.userId, readId(req));
+  await deleteReading(req.userId, readId(req, GONE));
   res.status(204).end();
 });

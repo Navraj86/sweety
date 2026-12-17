@@ -23,3 +23,16 @@ CREATE TABLE IF NOT EXISTS readings (
   -- The index behind it serves every query we make (by user, then date).
   CONSTRAINT one_reading_per_slot UNIQUE (user_id, reading_date, slot)
 );
+
+-- Added after the first version, so that an existing database gets it as well.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'patient'
+  CHECK (role IN ('patient', 'doctor'));
+
+-- Which doctors may see a patient's reports. The patient adds and removes them.
+CREATE TABLE IF NOT EXISTS patient_doctors (
+  patient_id INTEGER     NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  doctor_id  INTEGER     NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (patient_id, doctor_id)
+);
+CREATE INDEX IF NOT EXISTS patient_doctors_by_doctor ON patient_doctors (doctor_id);

@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
 import { HttpError } from '../errors.js';
+import { findUser } from '../services/users.js';
 
 export const COOKIE_NAME = 'sweety_session';
 const SESSION_DAYS = 7;
@@ -35,9 +36,15 @@ export function readSession(req) {
   }
 }
 
-/** Rejects the request unless it carries a valid session. Sets req.userId. */
-export function requireAuth(req, res, next) {
-  req.userId = readSession(req);
-  if (!req.userId) throw new HttpError(401, 'Please log in to continue.');
+/**
+ * Rejects the request unless it comes from a logged-in user with this role.
+ * Sets req.userId.
+ */
+export const requireRole = (role) => async (req, res, next) => {
+  const userId = readSession(req);
+  const user = userId && (await findUser(userId));
+  if (!user) throw new HttpError(401, 'Please log in to continue.');
+  if (user.role !== role) throw new HttpError(403, `Only a ${role} account can do this.`);
+  req.userId = user.id;
   next();
-}
+};

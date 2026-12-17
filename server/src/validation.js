@@ -11,13 +11,15 @@ export const SLOT_LABELS = {
   after_dinner: 'After dinner',
 };
 
+export const ROLES = ['patient', 'doctor'];
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_BYTES = 72; // bcrypt ignores everything after this
 
 // Each validator returns a { field: message } map. An empty map means valid.
 
-export function validateRegistration({ name, email, password }) {
+export function validateRegistration({ name, email, password, role }) {
   const errors = {};
 
   if (!name) errors.name = 'Please enter your name.';
@@ -34,6 +36,8 @@ export function validateRegistration({ name, email, password }) {
   } else if (Buffer.byteLength(password) > MAX_PASSWORD_BYTES) {
     errors.password = `Password must be ${MAX_PASSWORD_BYTES} characters or fewer.`;
   }
+
+  if (!ROLES.includes(role)) errors.role = 'Please choose a type of account.';
 
   return errors;
 }
