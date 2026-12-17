@@ -16,5 +16,18 @@ services:
       timeout: 3s
       retries: 10
 
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://sweety:sweety@db:5432/sweety
+      JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env first}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      API_PORT: 5050
+    ports:
+      - "${API_PORT:-5050}:5050"
+
 volumes:
   db-data:
