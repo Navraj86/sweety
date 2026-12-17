@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router';
 import { GradientDefinitions } from './components/Liquid.jsx';
 import { useAuth } from './hooks/useAuth.jsx';
+import { homeOf } from './lib/roles.js';
 import { AuthPage } from './pages/AuthPage.jsx';
 import { LandingPage } from './pages/LandingPage.jsx';
 
@@ -16,7 +17,7 @@ function LoggedInOnly() {
 function LoggedOutOnly() {
   const { user } = useAuth();
   if (user === undefined) return null;
-  return user ? <Navigate to="/log" replace /> : <Outlet />;
+  return user ? <Navigate to={homeOf(user)} replace /> : <Outlet />;
 }
 
 export function App() {
@@ -30,7 +31,7 @@ export function App() {
             <Route path="/login" element={<AuthPage key="login" mode="login" />} />
             <Route path="/register" element={<AuthPage key="register" mode="register" />} />
           </Route>
-          {/* One route for all three, so the header stays in place between them. */}
+          {/* One route for every page, so the header stays in place between them. */}
           <Route path="/*" element={<LoggedInOnly />} />
         </Routes>
       </Suspense>

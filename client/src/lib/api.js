@@ -47,4 +47,14 @@ export const api = {
   deleteReading: (id) => request('DELETE', `/readings/${id}`),
 
   report: (type, date) => request('GET', `/reports/${type}?date=${date}`),
+
+  // For patients
+  listDoctors: () => request('GET', '/doctors'),
+  addDoctor: (email) => request('POST', '/doctors', { email }),
+  removeDoctor: (id) => request('DELETE', `/doctors/${id}`),
+
+  // For doctors
+  listPatients: () => request('GET', '/patients'),
+  patientReport: (id, type, date) =>
+    request('GET', `/patients/${id}/reports/${type}?date=${date}`),
 };

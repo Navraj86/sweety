@@ -6,6 +6,7 @@ import orangeHalf from '../assets/orange-half.webp';
 import orangeHalfSmall from '../assets/orange-half-small.webp';
 import yellows from '../assets/yellow-pair.webp';
 import { gsap, prefersReducedMotion, riseByLine, useGSAP } from '../lib/motion.js';
+import { homeOf, openLabel } from '../lib/roles.js';
 import { Glass } from './Glass.jsx';
 import { WaveEdge } from './Liquid.jsx';
 import { Demo } from './Demo.jsx';
@@ -41,8 +42,8 @@ export function LandingHero({ user }) {
         <Glass />
         <Logo />
         <nav aria-label="Account">
-          <Link className="button button-on-green" to={user ? '/log' : '/login'}>
-            {user ? 'Open your log' : 'Log in'}
+          <Link className="button button-on-green" to={user ? homeOf(user) : '/login'}>
+            {user ? openLabel(user) : 'Log in'}
           </Link>
         </nav>
       </header>
@@ -54,8 +55,8 @@ export function LandingHero({ user }) {
             Sweety keeps your morning and after-meal glucose readings together, and turns them
             into daily and monthly reports you can read at a glance.
           </p>
-          <Link className="button button-rind" to={user ? '/log' : '/register'}>
-            {user ? 'Open your log' : 'Start your log'}
+          <Link className="button button-rind" to={user ? homeOf(user) : '/register'}>
+            {user ? openLabel(user) : 'Start your log'}
           </Link>
         </div>
       </div>

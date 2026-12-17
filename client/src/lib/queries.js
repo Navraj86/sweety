@@ -46,3 +46,12 @@ export const historyQuery = (pages) => ({
     };
   },
 });
+
+export const doctorsQuery = { key: 'doctors', load: api.listDoctors };
+
+export const patientsQuery = { key: 'patients', load: api.listPatients };
+
+export const patientReportQuery = (id) => (type, date) => ({
+  key: `patient ${id} ${type} ${date}`,
+  load: () => api.patientReport(id, type, date),
+});

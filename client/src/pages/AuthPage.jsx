@@ -7,12 +7,13 @@ import { Glass } from '../components/Glass.jsx';
 import { Logo } from '../components/Logo.jsx';
 import { Sweety } from '../components/Sweety.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { ROLES } from '../lib/roles.js';
 
 const AT_THE_FORM = { x: 0.35, y: -0.9 };
 
 const COPY = {
   login: { title: 'Welcome back', submit: 'Log in', busy: 'Logging in…' },
-  register: { title: 'Start your log', submit: 'Create account', busy: 'Creating account…' },
+  register: { title: 'Join Sweety', submit: 'Create account', busy: 'Creating account…' },
 };
 
 export function AuthPage({ mode }) {
@@ -81,6 +82,20 @@ export function AuthPage({ mode }) {
               autoComplete={isRegister ? 'new-password' : 'current-password'}
               error={errors.password}
             />
+            {isRegister && (
+              <fieldset className="slot-picker">
+                <legend>Type of account</legend>
+                <div className="slot-options">
+                  {ROLES.map(({ id, label }, index) => (
+                    <label key={id} className="slot-option">
+                      <input type="radio" name="role" value={id} defaultChecked={index === 0} />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+                {errors.role && <ErrorText>{errors.role}</ErrorText>}
+              </fieldset>
+            )}
             {errors.form && <ErrorText>{errors.form}</ErrorText>}
             <button type="submit" className="button button-primary" disabled={busy}>
               {busy ? copy.busy : copy.submit}

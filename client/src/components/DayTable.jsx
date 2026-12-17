@@ -10,8 +10,8 @@ const FULL = 230;
 /** 0 to 1: how much orange a value gets. It shows size only, not good or bad. */
 const strengthOf = (value) => Math.min(Math.max((value - PALE) / (FULL - PALE), 0), 1);
 
-/** Days as rows and time slots as columns. Every cell opens that slot in the log. */
-export function DayTable({ rows, showAverage = false, label }) {
+/** Days as rows and time slots as columns. Cells open that slot in the log, unless read-only. */
+export function DayTable({ rows, label, showAverage = false, isReadOnly = false }) {
   return (
     <table className="days" aria-label={label}>
       <thead>
@@ -37,7 +37,11 @@ export function DayTable({ rows, showAverage = false, label }) {
             </th>
             {SLOTS.map(({ id }) => (
               <td key={id}>
-                <DayCell date={row.date} slot={id} value={row[id]} />
+                {isReadOnly ? (
+                  <PlainCell value={row[id]} />
+                ) : (
+                  <DayCell date={row.date} slot={id} value={row[id]} />
+                )}
               </td>
             ))}
             {showAverage && (
@@ -47,6 +51,17 @@ export function DayTable({ rows, showAverage = false, label }) {
         ))}
       </tbody>
     </table>
+  );
+}
+
+const tintOf = (value) => ({ '--strength': `${Math.round(strengthOf(value) * 100)}%` });
+
+function PlainCell({ value }) {
+  if (value === undefined) return <span className="cell cell-empty">–</span>;
+  return (
+    <span className="cell" style={tintOf(value)}>
+      {value}
+    </span>
   );
 }
 
@@ -66,7 +81,7 @@ function DayCell({ date, slot, value }) {
   return (
     <Link
       className="cell"
-      style={{ '--strength': `${Math.round(strengthOf(value) * 100)}%` }}
+      style={tintOf(value)}
       to={`/log?date=${date}&edit=${slot}`}
       aria-label={`${value}. Edit ${name}`}
     >

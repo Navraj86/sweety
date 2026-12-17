@@ -532,6 +532,10 @@ input[aria-invalid='true'] {
       0 0.75rem 2rem rgb(3 40 24 / 0.35);
     backdrop-filter: blur(14px) saturate(1.5);
   }
+  /* A doctor has one page, which needs no bar. */
+  .topbar-nav:not(:has(a + a)) {
+    display: none;
+  }
   .topbar-nav a {
     display: grid;
     flex: 1;
@@ -1386,6 +1390,103 @@ input[aria-invalid='true'] {
   /* The chart above shows the daily average already. */
   .days-average {
     display: none;
+  }
+}
+
+/* Doctors and patients */
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.people.panel {
+  padding: var(--space-2);
+}
+.people li + li {
+  border-top: 1px solid var(--line);
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+}
+a.person:hover {
+  background: rgb(11 93 59 / 0.06);
+}
+.person svg {
+  flex: none;
+  color: var(--grove);
+}
+.person-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.person-name strong {
+  font-size: 1.125rem;
+}
+.person-name > * {
+  overflow-wrap: anywhere;
+}
+.person small,
+.person-note {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  margin-top: calc(-1 * var(--space-4));
+  color: var(--grove);
+  font-weight: 600;
+  text-decoration: none;
+}
+.back-link:hover {
+  text-decoration: underline;
+}
+.sharing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+.sharing .panel {
+  padding: var(--space-5);
+}
+.share-form {
+  display: grid;
+  gap: var(--space-4);
+}
+.doctors .person {
+  flex-wrap: wrap;
+  padding-inline: 0;
+}
+.doctors h2 {
+  margin-bottom: var(--space-2);
+  font-size: 1.25rem;
+}
+
+@media (max-width: 42rem) {
+  .sharing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  a.person {
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+  }
+  .doctors .person-name {
+    flex-basis: 100%;
+  }
+  /* Under the name, so a long name keeps the whole line. */
+  a.person .person-note {
+    order: 1;
+    flex-basis: 100%;
   }
 }
 

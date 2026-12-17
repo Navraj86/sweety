@@ -5,6 +5,7 @@ import orangesSmall from '../assets/orange-pair-small.webp';
 import { LandingHero } from '../components/LandingHero.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { gsap, prefersReducedMotion, riseByLine, useGSAP } from '../lib/motion.js';
+import { homeOf, openLabel } from '../lib/roles.js';
 
 const MonthScene = lazy(() => import('../components/MonthScene.jsx'));
 
@@ -70,8 +71,8 @@ function Closing({ user }) {
           Only your account can open your log. Sweety records and adds up. It does not give
           medical advice, so take the numbers to your doctor.
         </p>
-        <Link className="button button-primary" to={user ? '/log' : '/register'}>
-          {user ? 'Open your log' : 'Start your log'}
+        <Link className="button button-primary" to={user ? homeOf(user) : '/register'}>
+          {user ? openLabel(user) : 'Start your log'}
         </Link>
       </div>
       <img
