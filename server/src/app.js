@@ -4,6 +4,7 @@ import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { requireAuth } from './middleware/requireAuth.js';
 import { authRouter } from './routes/auth.js';
 import { readingsRouter } from './routes/readings.js';
+import { reportsRouter } from './routes/reports.js';
 
 export const app = express();
 
@@ -14,6 +15,7 @@ app.use(cookieParser());
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRouter);
 app.use('/api/readings', requireAuth, readingsRouter);
+app.use('/api/reports', requireAuth, reportsRouter);
 
 app.use('/api', notFound);
 app.use(errorHandler);
