@@ -22,7 +22,7 @@ function connect(url) {
   const redis = createClient({
     url,
     disableOfflineQueue: true, // fail at once instead of waiting for Redis to return
-    commandOptions: { timeout: 500 },
+    commandOptions: { timeout: 500, rejectInFlight: true }, // also when Redis hangs
     socket: { connectTimeout: 2000, reconnectStrategy: (tries) => Math.min(tries * 200, 5000) },
   });
   let isDown = false;
