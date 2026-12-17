@@ -24,13 +24,13 @@ function segmentPath([dx, dy], radius) {
 export function CitrusWheel({ radius, missing = [] }) {
   return (
     <>
-      <circle r={radius} fill="var(--rind)" />
+      <circle r={radius} fill="url(#rind)" />
       <circle r={radius * 0.86} fill="var(--pith)" />
       {SLOTS.map(({ id }, index) => (
         <path
           key={id}
           d={segmentPath(CORNERS[index], radius)}
-          fill={missing.includes(id) ? 'var(--pith-deep)' : 'var(--flesh)'}
+          fill={missing.includes(id) ? 'var(--pith-deep)' : 'url(#juice)'}
         />
       ))}
     </>

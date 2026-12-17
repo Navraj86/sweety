@@ -11,7 +11,7 @@ export function Summary({ summary, readings, showDates = false }) {
   };
 
   return (
-    <dl className="summary">
+    <dl className="summary panel">
       <div className="summary-main">
         <dt>Average</dt>
         <dd>

@@ -1,4 +1,5 @@
 import {
+  Area,
   CartesianGrid,
   ComposedChart,
   Line,
@@ -55,7 +56,7 @@ export default function MonthChart({ report }) {
   const ticks = valueTicks(report.readings.map((reading) => reading.value));
 
   return (
-    <figure className="chart">
+    <figure className="chart panel">
       <figcaption>
         <span className="key key-line">Daily average</span>
         <span className="key key-dot">Single reading</span>
@@ -75,6 +76,15 @@ export default function MonthChart({ report }) {
           />
           <YAxis ticks={ticks} domain={[ticks[0], ticks.at(-1)]} {...axis} />
           <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'var(--ink-soft)' }} />
+          <Area
+            dataKey="average"
+            type="monotone"
+            stroke="none"
+            fill="url(#juice-fade)"
+            activeDot={false}
+            isAnimationActive={!prefersReducedMotion()}
+            animationDuration={900}
+          />
           {SLOTS.map(({ id }) => (
             <Line
               key={id}

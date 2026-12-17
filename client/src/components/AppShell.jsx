@@ -3,6 +3,8 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useSlidingPill } from '../hooks/useSlidingPill.js';
 import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion.js';
+import { Glass } from './Glass.jsx';
+import { Pools } from './Liquid.jsx';
 import { Logo } from './Logo.jsx';
 
 export function AppShell() {
@@ -21,8 +23,10 @@ export function AppShell() {
 
   return (
     <>
+      <Pools />
       <header className="topbar">
-        <div className="topbar-inner">
+        <div className="topbar-inner glass glass-green">
+          <Glass />
           <Link to="/" aria-label="Sweety home">
             <Logo />
           </Link>
