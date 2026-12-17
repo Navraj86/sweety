@@ -126,6 +126,7 @@ Errors look like this. `fields` is there when a form field is at fault:
 - The session is a JWT in an `httpOnly` cookie, so scripts on the page cannot read it.
 - Validation runs in the browser for quick feedback and again in the API, which is the one that counts.
 - A report loads the readings in its range and adds them up in JavaScript. That is at most 124 rows, and the chart needs them anyway.
+- Motion uses GSAP and is set up in one place, `client/src/lib/motion.js`. The landing page moves like a camera, from one day out to a whole month. With "reduce motion" switched on in the system settings, nothing animates.
 
 ### With more time
 
@@ -139,6 +140,7 @@ Errors look like this. `fields` is there when a form field is at fault:
 
 | | |
 | --- | --- |
+| ![Log](docs/screenshots/log.png) | ![From a day to a month](docs/screenshots/landing-month.png) |
 | ![Landing page](docs/screenshots/landing.png) | ![Previous month report](docs/screenshots/report-monthly.png) |
 | ![Validation message](docs/screenshots/validation.png) | ![Daily report](docs/screenshots/report-daily.png) |
 | ![Empty report](docs/screenshots/report-empty.png) | ![History](docs/screenshots/history.png) |
@@ -147,8 +149,9 @@ Errors look like this. `fields` is there when a form field is at fault:
 ## Credits
 
 The fruit photos are CC0 (no attribution needed), found through [Openverse](https://openverse.org) and cut out from their backgrounds:
-[limes](https://www.rawpixel.com/image/5902060/photo-image-public-domain-green-fruit),
-[orange slice](https://www.rawpixel.com/image/5905088/photo-image-background-public-domain-fruit),
-[oranges](https://www.rawpixel.com/image/5966200/citrus-and-citrus-slices) and
-[yellow oranges](https://www.rawpixel.com/image/5966173/ripe-orange-with-leaves).
+[orange slice](https://commons.wikimedia.org/wiki/File:Sliced_orange_citrus_fruits-943632.jpg),
+[lemon slice](https://commons.wikimedia.org/wiki/File:Citrus_slices-1002778.jpeg),
+[limes](https://www.rawpixel.com/image/5902060/photo-image-public-domain-green-fruit) and
+[oranges](https://www.rawpixel.com/image/5966200/citrus-and-citrus-slices).
+The limes and oranges were enlarged with ESRGAN, because their originals are only 1024px wide.
 Typefaces: [Gabarito](https://fonts.google.com/specimen/Gabarito) and [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/), both under the SIL Open Font License.
